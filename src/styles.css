@@ -1,5 +1,6 @@
 @import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;700&family=Gilda+Display&family=Allura&family=Caveat:wght@400;500;600;700&family=Cinzel:wght@400..900&family=Sekuya&family=Kalam:wght@300;400;700&family=Indie+Flower&family=Slackey&family=Swanky+and+Moo+Moo&family=Notable&family=Major+Mono+Display&display=swap");
 @import "tailwindcss";
+@source not "../digital-menu";
 
 @theme {
   --radius-sm: calc(var(--radius) - 4px);

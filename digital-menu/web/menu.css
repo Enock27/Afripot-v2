@@ -1,0 +1,19 @@
+@import "./fonts.css";
+* { box-sizing: border-box; }
+html { background: #1d2122; -webkit-text-size-adjust: 100%; }
+body { margin: 0; }
+#menu { max-width: 760px; margin: 0 auto; }
+.page { position: relative; margin: 0 auto 10px; background: #2b3031; overflow: hidden; }
+.page > img, .page > svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.page text { white-space: pre; }
+.hit { fill: transparent; cursor: pointer; }
+.hit:focus-visible { outline: 2px solid #f9d701; }
+dialog { border: 0; padding: 0; background: #2b3031; color: #fff; max-width: min(92vw, 560px); width: 100%; font: 16px/1.4 "Menu Light", system-ui, sans-serif; }
+dialog::backdrop { background: rgb(0 0 0 / .75); }
+dialog img { display: block; width: 100%; height: auto; max-height: 70vh; object-fit: contain; background: #1d2122; }
+dialog p { margin: 0; padding: 14px 56px 16px 18px; font-family: "Menu Bold", system-ui, sans-serif; }
+dialog .close { position: absolute; right: 8px; bottom: 6px; width: 44px; height: 44px; border: 0; background: none; color: #fff; font-size: 26px; cursor: pointer; }
+.jump { position: fixed; right: 14px; bottom: calc(14px + env(safe-area-inset-bottom)); min-height: 44px; padding: 0 18px; border: 0; background: #7a9639; color: #fff; font: 16px "Menu Bold", system-ui, sans-serif; cursor: pointer; }
+.jumplist { padding: 18px; display: grid; grid-template-columns: 1fr 1fr; gap: 2px 14px; max-height: 80vh; overflow: auto; }
+.jumplist b { grid-column: 1 / -1; color: #f9d701; padding: 10px 0 4px; font-weight: 400; font-family: "Menu Bold", system-ui, sans-serif; }
+.jumplist a { color: #fff; text-decoration: none; padding: 11px 0; }

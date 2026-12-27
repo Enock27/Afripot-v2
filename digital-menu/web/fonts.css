@@ -1,0 +1,8 @@
+@font-face { font-family: "Menu Bold"; src: url(/fonts/menu-bold.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "Menu Light"; src: url(/fonts/menu-light.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "Menu Heading"; src: url(/fonts/menu-heading.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "Menu Humanist"; src: url(/fonts/menu-humanist.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "Menu Table Bold"; src: url(/fonts/menu-table-bold.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "Menu Table"; src: url(/fonts/menu-table.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "Menu Table Label"; src: url(/fonts/menu-table-label.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "Menu Contact"; src: url(/fonts/menu-contact.woff2) format("woff2"); font-display: swap; }

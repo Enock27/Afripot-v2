@@ -115,7 +115,6 @@ Pre-built, accessible UI components from Shadcn/ui:
 components/
 ├── LenisProvider.tsx              # Smooth scroll provider
 ├── Marquee.tsx                    # Scrolling text component
-├── MenuCarousel.tsx               # Menu items carousel
 ├── PageLoader.tsx                 # Loading animation
 ├── PageTransition.tsx             # Page transition effects
 ├── PartnersSection.tsx            # Partners/sponsors section
@@ -132,12 +131,10 @@ components/
 #### `/src/data` - Static Data Files
 ```
 data/
-├── beveragesData.ts               # Beverages/drinks menu data
 ├── eventsData.ts                  # Events information
-└── menuData.ts                    # Food menu items data
 ```
 
-**Purpose:** Centralized data for menu items, events, and beverages
+**Purpose:** Centralized data for events and the gallery
 
 ---
 
@@ -173,7 +170,7 @@ routes/
 ├── contact.tsx                    # Contact page (/contact)
 ├── demo.tsx                       # Demo page (/demo)
 ├── events.tsx                     # Events page (/events)
-├── menu.tsx                       # Menu page (/menu)
+├── menu.tsx                       # Sends /menu to the digital menu (code in /digital-menu)
 └── reservation.tsx                # Reservation page (/reservation)
 ```
 
@@ -284,7 +281,7 @@ dist/
 |-------|------|---------|
 | `/` | `index.tsx` | Home page with hero, featured items |
 | `/about` | `about.tsx` | Restaurant information & story |
-| `/menu` | `menu.tsx` | Food menu with categories |
+| `/menu` | `menu.tsx` | Opens the digital menu at menu.afripotcuisine.kitchen |
 | `/events` | `events.tsx` | Upcoming events listing |
 | `/reservation` | `reservation.tsx` | Reservation booking system |
 | `/contact` | `contact.tsx` | Contact form & information |
@@ -316,11 +313,9 @@ __root.tsx (Layout)
 ├── [Page Routes]
 │   ├── index.tsx (Home)
 │   │   ├── Marquee.tsx
-│   │   ├── MenuCarousel.tsx
 │   │   ├── PartnersSection.tsx
 │   │   └── ScrollReveal.tsx
 │   ├── menu.tsx
-│   │   └── MenuCarousel.tsx
 │   ├── events.tsx
 │   │   └── [Event components]
 │   ├── reservation.tsx

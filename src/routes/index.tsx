@@ -9,6 +9,7 @@ import { useState, useEffect, useRef } from "react";
 import emailjs from "@emailjs/browser";
 import { useAssets } from "@/lib/assetsStore";
 import HEROvid from "@/assets/HEROvid.mp4";
+import { DIGITAL_MENU_URL } from "@/lib/digitalMenu";
 
 export const Route = createFileRoute("/")({
   component: Index,
@@ -211,12 +212,12 @@ function Index() {
             Our six-course journey traces Soenil's path from Paramaribo to Provence, finished with Brabant warmth and paired wines poured at the perfect moment.
           </p>
 
-          <Link
-            to="/menu"
+          <a
+            href={DIGITAL_MENU_URL}
             className="mt-6 sm:mt-8 md:mt-10 inline-block bg-gold text-gold-foreground px-6 sm:px-8 md:px-10 py-2.5 sm:py-3 md:py-4 text-[0.65rem] sm:text-xs md:text-sm tracking-[0.3em] uppercase hover:bg-foreground transition-colors"
           >
             View our menu
-          </Link>
+          </a>
         </div>
       </section>
 
@@ -257,12 +258,12 @@ function Index() {
                 />
               </div>
 
-              <Link
-                to="/menu"
+              <a
+                href={DIGITAL_MENU_URL}
                 className="mt-8 sm:mt-10 md:mt-12 inline-block text-[0.65rem] sm:text-xs md:text-sm tracking-[0.3em] uppercase text-gold border-b border-gold pb-1 hover:text-foreground hover:border-foreground transition-colors"
               >
                 Explore full menu
-              </Link>
+              </a>
             </div>
 
             {/* Right - Carousel Image */}

@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { DIGITAL_MENU_URL } from "@/lib/digitalMenu";
 
 export function SiteFooter() {
   return (
@@ -31,7 +32,7 @@ export function SiteFooter() {
           <div>
             <h4 className="text-xs sm:text-sm md:text-base tracking-[0.25em] uppercase text-gold mb-3 sm:mb-4">Navigate</h4>
             <ul className="space-y-1.5 sm:space-y-2 text-xs sm:text-sm md:text-base">
-              <li><Link to="/menu" className="text-muted-foreground hover:text-gold transition-colors">Menu</Link></li>
+              <li><a href={DIGITAL_MENU_URL} className="text-muted-foreground hover:text-gold transition-colors">Menu</a></li>
               <li><Link to="/about" className="text-muted-foreground hover:text-gold transition-colors">About</Link></li>
               <li><Link to="/contact" className="text-muted-foreground hover:text-gold transition-colors">Contact</Link></li>
             </ul>

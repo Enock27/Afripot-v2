@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { useState, useEffect } from "react";
 import { X } from "lucide-react";
 import { getAssetUrl } from "@/lib/assetsStore";
+import { DIGITAL_MENU_URL } from "@/lib/digitalMenu";
 
 const logo = getAssetUrl("logo");
 
@@ -82,7 +83,7 @@ export function SiteHeader() {
         <div className="absolute top-full left-0 right-0 bg-background/95 backdrop-blur-md border-t border-border animate-in fade-in slide-in-from-top-2 duration-300">
           <nav className="mx-auto max-w-[1600px] flex flex-col items-center text-center px-4 sm:px-6 md:px-8 lg:px-12 py-8 sm:py-12 gap-4 sm:gap-6 text-xs sm:text-sm tracking-[0.3em] uppercase">
             <Link to="/" onClick={() => setOpen(false)} className="hover:text-gold transition-colors py-2 w-full">Home</Link>
-            <Link to="/menu" onClick={() => setOpen(false)} className="hover:text-gold transition-colors py-2 w-full">Menu</Link>
+            <a href={DIGITAL_MENU_URL} onClick={() => setOpen(false)} className="hover:text-gold transition-colors py-2 w-full">Menu</a>
             <Link to="/events" onClick={() => setOpen(false)} className="hover:text-gold transition-colors py-2 w-full">Events</Link>
             <Link to="/gallery" onClick={() => setOpen(false)} className="hover:text-gold transition-colors py-2 w-full">Gallery</Link>
             <Link to="/about" onClick={() => setOpen(false)} className="hover:text-gold transition-colors py-2 w-full">About</Link>
