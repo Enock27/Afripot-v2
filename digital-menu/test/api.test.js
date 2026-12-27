@@ -33,8 +33,9 @@ test('the code in the setup file is accepted by the online database', async () =
   assert.match(r.value, /^[0-9a-f]{64}$/);
   assert.equal((await (await db()).query("SELECT value FROM settings WHERE key='menu_url'"))[0].value, 'https://menu.afripotcuisine.kitchen');
 });
-test('the cover pages carry the new email', async () => {
+test('the cover pages carry the new email and website', async () => {
   assert.equal((await call('/menu')).json.contact.email, 'afripotcuisine@gmail.com');
+  assert.equal((await call('/menu')).json.contact.web, 'afripotcuisine.kitchen');
 });
 test('first account needs the setup code and works once', async () => {
   const b = { name: 'O', email: 'O@Test.com', password: 'long-password-1' };

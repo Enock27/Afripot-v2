@@ -28,6 +28,8 @@ The menu goes up as its own Netlify project beside your main website, so your we
 6. If you already entered prices on your computer: there, open Settings, Download backup. In the online admin, open Settings, Restore from file.
 7. Scan the QR code with a phone. When the menu opens, download the PDF from the QR code page and print it.
 
+To update the menu later, open its own project in Netlify first, then Deploys, and drop the new zip under "Need to update your project?". Dropping it on the Projects page makes a second, separate project.
+
 If dragging does not work, use a command window in this folder:
 
 ```

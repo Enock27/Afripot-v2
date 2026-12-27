@@ -49,7 +49,7 @@ const settings = async (q) => Object.fromEntries((await q('SELECT key,value FROM
 app.get('/menu', async (c) => {
   const d = await db();
   const s = await settings(d.query);
-  const tag = `"r${s.revision}"`;
+  const tag = `"v2-r${s.revision}"`; // raise v2 when the shape of this answer changes
   c.header('Cache-Control', 'public, max-age=0, must-revalidate');
   c.header('ETag', tag);
   if ((c.req.header('if-none-match') || '').includes(tag)) return c.body(null, 304);
