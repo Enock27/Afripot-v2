@@ -2,6 +2,7 @@ import gsap from 'gsap';
 import { drawPage, planPages, fontsReady, useAdobe, money } from './render.js';
 import { Book, calm } from './book.js';
 import { index, search } from './find.js';
+import { GROUPS, groupOf } from './groups.js';
 
 const $ = (s, el = document) => el.querySelector(s);
 const make = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids.filter((k) => k != null)); return e; };
@@ -79,24 +80,6 @@ function changed(i) {
   $('#say').textContent = names || (sec === 'food' ? 'Food menu cover' : 'Drinks menu cover');
   history.replaceState(history.state, '', '#' + (want || on[0]?.id || sec));
 }
-// The sections in a few groups that always fit on the bar. A section the owner adds later goes to the last group (food) or by its kind (drinks).
-const GROUPS = {
-  food: [
-    { id: 'starters', name: 'Starters', full: 'Breakfast & starters', cats: ['break-fast', 'starters-soupes', 'salad-bar'] },
-    { id: 'mains', name: 'Mains', full: 'Main dishes', cats: ['main-courses', 'grills-bbq', 'specialities', 'asian-dishes', 'sizzling', 'noodles'] },
-    { id: 'fast', name: 'Burgers', full: 'Pizza & burgers', cats: ['pizza', 'burgers', 'sandwiches', 'wraps', 'pasta'] },
-    { id: 'local', name: 'Local', full: 'Local food', cats: ['luwombo', 'boilo', 'ugali', 'veg-plates', 'boilo-2', 'gnut-box', 'accompagnements'] },
-    { id: 'more', name: 'More', full: 'Snacks & more', cats: ['snacks', 'bakery', 'kids-menu', 'extras', 'reservation'] },
-  ],
-  drinks: [
-    { id: 'coffee', name: 'Coffee', full: 'Coffee', cats: ['coffee', 'flavored-coffee', 'special-coffees', 'speciality-coffee', 'iced-coffee', 'blended-coffees'] },
-    { id: 'tea', name: 'Tea', full: 'Tea', cats: ['tea', 'iced-tea', 'fruits-tea', 'iced-fruits-tea'] },
-    { id: 'cold', name: 'Juices', full: 'Juices & soft drinks', cats: ['fresh-juices', 'smoothies', 'milk-shakes', 'mojito', 'soft-drinks'] },
-    { id: 'bar', name: 'Bar', full: 'Beer & spirits', cats: ['beers', 'cocktail', 'whiskey', 'gin', 'vodka', 'tequila', 'cognac', 'liquors', 'liquor'] },
-    { id: 'wine', name: 'Wine', full: 'Wine & champagne', cats: ['champagne', 'sparkling-wine', 'red-wines', 'white-wines', 'wines', 'wine-glasses'] },
-  ],
-};
-const groupOf = (c) => (GROUPS[c.section].find((g) => g.cats.includes(c.id)) || GROUPS[c.section].find((g) => g.id === (c.section === 'food' ? 'more' : c.layout === 'table' ? 'bar' : 'cold'))).id;
 const inGroup = (sec, id) => {
   const g = GROUPS[sec].find((k) => k.id === id), at = (c) => { const i = g.cats.indexOf(c.id); return i < 0 ? 99 : i; };
   return menu.cats.filter((c) => c.section === sec && groupOf(c) === id && pageOf(c.id)).sort((a, b) => at(a) - at(b));
