@@ -402,7 +402,6 @@ function Settings({ data, reload, say, owner }) {
         <Field label="How prices are written" hint="The printed menu mixes both styles from line to line.">
           <select value={s.number_style} disabled={t.busy} onChange={(e) => set({ number_style: e.target.value })}><option value="printed">Same as the printed menu</option><option value="comma">Always 5,000</option><option value="plain">Always 5000</option></select>
         </Field>
-        <label className="check"><input type="checkbox" checked={s.jump_button === 'on'} disabled={t.busy} onChange={(e) => set({ jump_button: e.target.checked ? 'on' : 'off' })} /> Show a “Menu sections” button so customers can jump to a category. This adds a button that is not in the original design.</label>
         <Field label="Adobe Fonts project ID (optional)" hint="With a Creative Cloud plan, make a web project with Acumin in it and paste its ID here. Names and descriptions you change then use the original font.">
           <span className="join"><input value={kit} onChange={(e) => setKit(e.target.value)} placeholder="abc1def" /><button type="button" disabled={t.busy || kit === s.adobe_kit} onClick={() => set({ adobe_kit: kit })}>Save</button></span>
         </Field>

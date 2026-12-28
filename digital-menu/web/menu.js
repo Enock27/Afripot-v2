@@ -1,96 +1,335 @@
-import { drawPage, planPages, fontsReady, useAdobe } from './render.js';
+import gsap from 'gsap';
+import { drawPage, planPages, fontsReady, useAdobe, money } from './render.js';
+import { Book, calm } from './book.js';
+import { index, search } from './find.js';
 
-const root = document.getElementById('menu');
+const $ = (s, el = document) => el.querySelector(s);
+const make = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids.filter((k) => k != null)); return e; };
+const icon = (id) => { const t = document.createElement('template'); t.innerHTML = `<svg aria-hidden="true"><use href="#i-${id}"/></svg>`; return t.content.firstChild; };
 const json = async (u, o) => { const r = await fetch(u, o); if (!r.ok) throw new Error(u + ' ' + r.status); return r.json(); };
+const store = { get: (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
+const body = document.body, home = $('#home'), shell = $('#book'), rail = $('.rail'), pill = $('.pill'), finder = $('#finder'), dish = $('#dish');
+
 const pageData = new Map();
 const load = (n) => pageData.get(n) || pageData.set(n, json(`/data/p${String(n).padStart(2, '0')}.json?v=2`).catch((e) => { pageData.delete(n); throw e; })).get(n);
-const saved = () => { try { return JSON.parse(localStorage.getItem('menu')); } catch { return null; } };
 
-let layout, menu, near;
+let layout, menu, plan, list, book;
 
 async function fetchMenu() {
   const m = await json('/api/menu');
-  try { localStorage.setItem('menu', JSON.stringify(m)); } catch {}
+  store.set('menu', m);
   return m;
 }
 
+// ---------- pages
+const pages = new Map();
+function newPage(p, eager) {
+  const el = make('section', { className: 'page' });
+  el.innerHTML = `<img src="/art/${p.art}-900.webp?v=2" srcset="/art/${p.art}-900.webp?v=2 900w, /art/${p.art}-1200.webp?v=2 1200w, /art/${p.art}-1800.webp?v=2 1800w" sizes="${eager || '100vw'}" alt="" decoding="async" draggable="false">`;
+  el.plan = p;
+  return el;
+}
+function page(p) {
+  let el = pages.get(p.key);
+  if (!el) {
+    el = newPage(p);
+    el.append(make('i', { className: 'fold' }), make('i', { className: 'shade' }));
+    pages.set(p.key, el);
+  }
+  el.plan = p;
+  return el;
+}
 async function draw(el) {
   const p = el.plan;
-  if (p.kind !== 'printed' || !p.has) return;
+  if (el.drawn === menu) return;
+  el.drawn = menu;
   const m = menu;
+  const cats = m.cats.filter((c) => p.cats?.includes(c.id)).map((c) => c.name).join(', ');
+  el.setAttribute('aria-label', cats || (p.section === 'food' ? 'Food menu' : 'Drinks menu'));
   try {
-    const html = drawPage(await load(p.n), m, layout);
-    if (m !== menu) return;
-    el.querySelector('svg')?.remove();
-    el.insertAdjacentHTML('beforeend', html);
-  } catch (e) { console.error(e); }
+    const html = p.svg || (p.has ? drawPage(await load(p.n), m, layout) : '');
+    if (el.drawn !== m) return;
+    $(':scope > svg', el)?.remove();
+    if (html) el.firstElementChild.insertAdjacentHTML('afterend', html);
+  } catch (e) { el.drawn = null; console.error(e); }
 }
 
-function build() {
-  const widest = Math.max(...layout.pages.map((p) => p.w));
-  const plan = planPages(menu, layout), old = new Map([...root.children].map((e) => [e.dataset.key, e]));
-  near?.disconnect();
-  near = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { near.unobserve(e.target); draw(e.target); } }), { rootMargin: '1600px 0px' });
-  root.replaceChildren(...plan.map((p, i) => {
-    let el = old.get(p.key);
-    if (!el) {
-      el = document.createElement('section');
-      el.className = 'page';
-      el.dataset.key = p.key;
-      el.innerHTML = `<img src="/art/${p.art}-900.webp?v=2" srcset="/art/${p.art}-900.webp?v=2 900w, /art/${p.art}-1200.webp?v=2 1200w, /art/${p.art}-1800.webp?v=2 1800w" sizes="(max-width: 760px) 100vw, 760px" alt="" decoding="async" ${i < 2 ? '' : 'loading="lazy"'}>`;
-    }
-    el.style.aspectRatio = `${p.w} / ${p.h}`;
-    el.style.width = `${(p.w / widest) * 100}%`; // drinks pages are a little narrower than food pages, as printed
+// ---------- what is open now
+const sectionOf = () => book.open()[0]?.section || 'food';
+const shown = (i) => new Set(book.open(i).flatMap((p) => p.cats || []));
+const pageOf = (cat) => plan.find((p) => p.cats?.includes(cat));
+const holds = (p, it) => (it.slot ? p.kind === 'printed' && p.slots?.has(it.slot) : p.kind === 'extra' && p.svg.includes(`data-id="${CSS.escape(it.id)}"`));
+
+function changed(i) {
+  const open = book.open(i), sec = open[0].section, cats = shown(i);
+  if (body.dataset.book !== sec || !rail.dataset.for) { body.dataset.book = sec; fillRail(sec); }
+  const on = [...rail.querySelectorAll('button[data-cat]')].filter((b) => { const y = cats.has(b.dataset.cat); y ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current'); return y; });
+  movePill(on);
+  const mine = plan.filter((p) => p.section === sec), last = mine.indexOf(open.at(-1)) + 1;
+  gsap.to('.progress', { scaleX: last / mine.length, duration: calm() ? 0 : .5, ease: 'power2.out' });
+  $('.prev').disabled = (i ?? book.at) === 0;
+  $('.next').disabled = (i ?? book.at) === book.views.length - 1;
+  if (i !== undefined && !calm()) return; // still turning: the rest waits until the page has landed
+  const names = on.map((b) => b.textContent).join(', ');
+  $('#say').textContent = names || (sec === 'food' ? 'Food menu cover' : 'Drinks menu cover');
+  history.replaceState(history.state, '', '#' + (on[0]?.dataset.cat || sec));
+}
+function fillRail(sec) {
+  rail.dataset.for = sec;
+  const other = sec === 'food' ? 'drinks' : 'food';
+  rail.replaceChildren(pill, ...menu.cats.filter((c) => c.section === sec && pageOf(c.id)).map((c) => {
+    const b = make('button', { type: 'button', textContent: c.name, onclick: () => toSection(c.id) });
+    b.dataset.cat = c.id;
+    return b;
+  }), make('button', { type: 'button', className: 'other', textContent: other === 'food' ? 'Food menu' : 'Drinks menu', onclick: () => toCover(other) }));
+  rail.scrollLeft = 0;
+  gsap.set(pill, { opacity: 0 });
+  if (!calm()) gsap.from(rail.querySelectorAll('button'), { opacity: 0, x: 18, duration: .35, stagger: { amount: .12 }, ease: 'power3.out', clearProps: 'all' });
+}
+// One pill covers every section that is on the open pages.
+function movePill(on) {
+  if (!on.length) { gsap.to(pill, { opacity: 0, duration: .2 }); rail.scrollTo({ left: 0, behavior: calm() ? 'auto' : 'smooth' }); return; }
+  const a = on[0].offsetLeft, b = on.at(-1).offsetLeft + on.at(-1).offsetWidth, first = +gsap.getProperty(pill, 'opacity') < .05;
+  gsap.to(pill, { x: a, width: b - a, opacity: 1, duration: first || calm() ? 0 : .5, ease: 'power3.out', overwrite: true });
+  const room = rail.clientWidth, left = b - a > room - 40 ? a - 20 : (a + b) / 2 - room / 2;
+  rail.scrollTo({ left, behavior: calm() ? 'auto' : 'smooth' });
+}
+
+const viewOf = (p) => book.find(p.key);
+const toCover = (sec) => book.go(viewOf(plan.find((p) => p.section === sec)));
+async function toSection(id) {
+  const p = pageOf(id);
+  if (!p) return;
+  await book.go(viewOf(p));
+  history.replaceState(history.state, '', '#' + id);
+  const el = pages.get(p.key), name = menu.cats.find((c) => c.id === id).name;
+  const head = [...el.querySelectorAll('[role=heading]')].find((h) => h.getAttribute('aria-label') === name);
+  const rows = menu.items.filter((i) => i.cat === id).map((i) => el.querySelector(`[data-id="${CSS.escape(i.id)}"]`)).filter(Boolean);
+  mark(el, head ? [head] : rows);
+}
+async function toItem(it) {
+  const p = plan.find((q) => holds(q, it)) || pageOf(it.cat);
+  if (!p) return;
+  if (body.dataset.view === 'home') await enter(p.section, p); else await book.go(viewOf(p));
+  const el = pages.get(p.key);
+  await draw(el);
+  mark(el, [el.querySelector(`[data-id="${CSS.escape(it.id)}"]`)].filter(Boolean), 2.6);
+}
+function mark(el, parts, hold = .9) {
+  document.querySelectorAll('.mark').forEach((m) => m.remove());
+  if (!parts.length) return;
+  const P = el.getBoundingClientRect(), r = parts.map((x) => x.getBoundingClientRect());
+  const x = Math.min(...r.map((q) => q.left)) - P.left - 9, y = Math.min(...r.map((q) => q.top)) - P.top - 6;
+  const m = make('i', { className: 'mark' });
+  Object.assign(m.style, { left: `${x}px`, top: `${y}px`, width: `${Math.max(...r.map((q) => q.right)) - P.left - x + 9}px`, height: `${Math.max(...r.map((q) => q.bottom)) - P.top - y + 6}px` });
+  el.append(m);
+  const S = book.stage;
+  if (S.classList.contains('scroll')) S.scrollTo({ top: Math.max(0, y - S.clientHeight / 3), behavior: calm() ? 'auto' : 'smooth' });
+  gsap.timeline({ onComplete: () => m.remove() }).from(m, { opacity: 0, scale: calm() ? 1 : 1.04, duration: .22, ease: 'power3.out' }).to(m, { opacity: 0, duration: .4, delay: hold });
+}
+
+// ---------- first screen and opening a booklet
+function fillHome() {
+  for (const a of document.querySelectorAll('.cover')) {
+    const p = plan.find((q) => q.section === a.dataset.book), front = $('.front', a);
+    let el = front.firstElementChild;
+    if (!el) front.append((el = newPage(p, 'min(43vw, 330px)')));
     el.plan = p;
-    if (p.svg) { el.querySelector('svg')?.remove(); el.insertAdjacentHTML('beforeend', p.svg); }
-    near.observe(el);
-    return el;
-  }));
-  jump();
+    draw(el);
+    const own = new Set(menu.cats.filter((c) => c.section === a.dataset.book).map((c) => c.id));
+    const n = menu.items.filter((i) => own.has(i.cat) && i.slot !== 'p11-13').length;
+    $('small', a).textContent = a.dataset.book === 'food' ? `${n} dishes` : `${n} drinks`;
+  }
+}
+function view(v) {
+  body.dataset.view = v;
+  shell.hidden = v !== 'book';
+  home.inert = v !== 'home';
+}
+async function enter(sec, target) {
+  const cover = plan.find((p) => p.section === sec), front = $(`.cover[data-book="${sec}"] .front`), a = front.getBoundingClientRect();
+  if (body.dataset.view === 'book') return;
+  body.dataset.book = sec;
+  history.pushState({ book: true }, '', '#' + sec);
+  view('book');
+  rail.dataset.for = '';
+  book.zoom = false;
+  book.fit();
+  book.arrange(cover.key);
+  changed();
+  // phones open on the first dishes; wide screens show the inside cover beside them
+  const first = target || plan.find((p) => p.section === sec && p.cats?.length);
+  if (calm()) { home.hidden = true; if (first) await book.go(viewOf(first)); hint(); return; }
+  await draw(pages.get(cover.key));
+  const el = pages.get(cover.key), b = el.getBoundingClientRect();
+  front.style.visibility = 'hidden';
+  gsap.to(home, { opacity: 0, duration: .25, ease: 'power2.out', onComplete: () => { home.hidden = true; front.style.visibility = ''; } });
+  gsap.from('.dock', { y: 90, duration: .5, ease: 'power3.out', delay: .15, clearProps: 'transform' });
+  gsap.from('.arrow', { opacity: 0, duration: .3, delay: .4, clearProps: 'opacity' });
+  await gsap.from(el, { x: a.left + a.width / 2 - b.left - b.width / 2, y: a.top + a.height / 2 - b.top - b.height / 2, scale: a.width / b.width, rotation: sec === 'food' ? -2.2 : 2.2, transformOrigin: '50% 50%', duration: .46, ease: 'power3.inOut', clearProps: 'transform,transformOrigin' });
+  if (first && body.dataset.view === 'book') await book.go(viewOf(first), .8);
+  hint();
+}
+function leave() {
+  document.querySelectorAll('dialog[open]').forEach((d) => d.close());
+  book.finish();
+  home.hidden = false;
+  view('home');
+  if (calm()) { gsap.set(home, { opacity: 1 }); return; }
+  gsap.killTweensOf(home);
+  gsap.fromTo(home, { opacity: 0 }, { opacity: 1, duration: .3, ease: 'power2.out' });
+  gsap.from('.booklet', { scale: 1.06, duration: .45, ease: 'power3.out', clearProps: 'transform' });
+}
+function route() {
+  const id = decodeURIComponent(location.hash.slice(1));
+  if (!id) { if (body.dataset.view === 'book') leave(); return; }
+  const p = pageOf(id) || plan.find((q) => q.section === id);
+  if (!p) return;
+  if (body.dataset.view === 'book') { book.go(viewOf(p)); return; }
+  home.hidden = true;
+  body.dataset.book = p.section;
+  view('book');
+  book.fit();
+  book.arrange(p.key);
+  changed();
+}
+function hint() {
+  if (store.get('hinted')) return;
+  store.set('hinted', 1);
+  const h = $('.hint'), touch = matchMedia('(pointer: coarse)').matches;
+  h.textContent = touch ? 'Swipe to turn the page. Tap a dish to read it larger.' : 'Use the arrows or drag to turn the page. Click a dish to read it larger.';
+  h.hidden = false;
+  const t = gsap.timeline({ onComplete: () => { h.hidden = true; } });
+  addEventListener('pointerdown', () => { if (t.time() < 4.8) t.time(4.8); }, { once: true });
+  t.fromTo(h, { opacity: 0, y: calm() ? 0 : 12 }, { opacity: 1, y: 0, duration: .3, ease: 'power3.out' }).to(h, { opacity: 0, duration: .3, delay: 4.5 });
 }
 
-// Optional "Menu sections" button. Off unless the owner turns it on in Settings.
-function jump() {
-  document.querySelector('.jump')?.remove();
-  if (!menu.jump) return;
-  const b = document.createElement('button');
-  b.className = 'jump';
-  b.textContent = 'Menu sections';
-  b.onclick = () => {
-    const box = document.createElement('div');
-    box.className = 'jumplist';
-    for (const s of ['food', 'drinks']) {
-      box.append(Object.assign(document.createElement('b'), { textContent: s === 'food' ? 'Food' : 'Drinks' }));
-      for (const c of menu.cats.filter((c) => c.section === s)) {
-        const el = [...root.children].find((e) => e.plan.cats?.includes(c.id));
-        if (!el) continue;
-        const a = Object.assign(document.createElement('a'), { href: '#', textContent: c.name });
-        a.onclick = (e) => { e.preventDefault(); dlg.close(); el.scrollIntoView({ behavior: 'smooth' }); };
-        box.append(a);
-      }
-    }
-    const dlg = show(box);
-  };
-  document.body.append(b);
-}
-function show(...nodes) {
-  const d = document.createElement('dialog');
-  d.append(...nodes);
-  d.onclick = (e) => { if (e.target === d) d.close(); };
-  d.onclose = () => d.remove();
-  document.body.append(d);
+// ---------- sheets
+function openSheet(d) {
   d.showModal();
-  return d;
+  if (calm()) return;
+  const wide = innerWidth >= 700;
+  gsap.fromTo(d, wide ? { opacity: 0, scale: .97, y: 10 } : { yPercent: 100 }, { opacity: 1, scale: 1, y: 0, yPercent: 0, duration: wide ? .26 : .42, ease: wide ? 'power3.out' : 'expo.out', clearProps: 'transform,opacity' });
+  gsap.fromTo(d, { '--dim': 0 }, { '--dim': 1, duration: .25 });
 }
-function photo(id) {
-  const it = menu.items.find((i) => i.id === id);
-  if (!it?.photo) return;
-  const d = show(Object.assign(new Image(), { src: `/api/photo/${it.photo}`, alt: it.name }), Object.assign(document.createElement('p'), { textContent: it.name }),
-    Object.assign(document.createElement('button'), { className: 'close', textContent: '×', ariaLabel: 'Close', onclick: () => d.close() }));
+function closeSheet(d) {
+  if (!d.open || calm()) { d.close(); return Promise.resolve(); }
+  const wide = innerWidth >= 700;
+  gsap.to(d, { '--dim': 0, duration: .2 });
+  return new Promise((r) => gsap.to(d, { ...(wide ? { opacity: 0, scale: .98 } : { yPercent: 100 }), duration: wide ? .16 : .24, ease: 'power2.out', onComplete: () => { d.close(); gsap.set(d, { clearProps: 'all' }); r(); } }));
 }
-root.addEventListener('click', (e) => { const h = e.target.closest?.('.hit'); if (h) photo(h.dataset.item); });
-root.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('.hit')) { e.preventDefault(); photo(e.target.dataset.item); } });
+for (const d of [finder, dish]) {
+  d.addEventListener('cancel', (e) => { e.preventDefault(); closeSheet(d); });
+  d.addEventListener('click', (e) => { if (e.target === d || e.target.closest('.close')) closeSheet(d); });
+}
 
+const cost = (n) => money(n, null, menu.style === 'plain' ? 'plain' : 'comma', '');
+const input = $('input', finder);
+function openFinder(typing) {
+  input.value = '';
+  results();
+  openSheet(finder);
+  $('.body', finder).scrollTop = 0;
+  if (typing) input.focus(); else input.blur();
+}
+function sections() {
+  return ['food', 'drinks'].map((s) => make('div', { className: 'group' }, make('h2', { textContent: s === 'food' ? 'Food' : 'Drinks' }),
+    make('ul', {}, ...menu.cats.filter((c) => c.section === s && pageOf(c.id)).map((c) => make('li', {}, make('button', {
+      type: 'button', textContent: c.name,
+      onclick: async () => { await closeSheet(finder); if (body.dataset.view === 'home') await enter(s, pageOf(c.id)); toSection(c.id); },
+    }))))));
+}
+function results() {
+  const q = input.value.trim(), out = $('.body', finder), say = $('.count', finder);
+  if (!q) { out.replaceChildren(...sections()); say.textContent = ''; return; }
+  const found = search(list, q).slice(0, 60);
+  say.textContent = found.length ? `${found.length} found` : 'Nothing found';
+  if (!found.length) { out.replaceChildren(make('p', { className: 'none', textContent: `Nothing matches “${q}”. Try a shorter word, or pick a section.` }), ...sections()); return; }
+  out.replaceChildren(make('ul', { className: 'found' }, ...found.map(({ it, cat }) => make('li', {}, make('button', { type: 'button', onclick: async () => { await closeSheet(finder); toItem(it); } },
+    make('b', { textContent: it.name }),
+    make('span', { className: 'cost', textContent: [it.price, it.price2].filter((n) => n != null).map(cost).join(' / ') }),
+    make('small', { textContent: [cat.name, it.desc].filter(Boolean).join(': ') }))))));
+  out.scrollTop = 0;
+}
+input.addEventListener('input', results);
+$('form', finder).addEventListener('submit', (e) => { e.preventDefault(); $('.found button', finder)?.click(); });
+
+function openDish(it) {
+  const c = menu.cats.find((k) => k.id === it.cat), table = c?.layout === 'table';
+  const prices = [[table && it.price2 != null ? 'Per shot' : 'Price', it.price], ['Per bottle', it.price2]].filter(([, n]) => n != null);
+  const box = $('.body', dish);
+  box.className = it.photo ? 'body with-photo' : 'body';
+  box.replaceChildren(...[
+    it.photo && make('img', { src: `/api/photo/${it.photo}`, alt: '' }),
+    make('button', { type: 'button', className: 'close', ariaLabel: 'Close' }, icon('close')),
+    make('h2', { id: 'dish-name', textContent: it.name, tabIndex: -1, autofocus: true }),
+    c && make('p', { className: 'where', textContent: c.name }),
+    it.desc && make('p', { className: 'desc', textContent: it.desc }),
+    it.measure && make('p', { className: 'desc', textContent: it.measure }),
+    prices.length && make('dl', {}, ...prices.map(([k, n]) => make('div', {}, make('dt', { textContent: k }), make('dd', { textContent: `${cost(n)} RWF` })))),
+  ].filter(Boolean));
+  openSheet(dish);
+}
+// The dish under the finger, or the closest line to it.
+function tap(e) {
+  const el = e.target.closest?.('.page');
+  if (!el) return;
+  const P = el.getBoundingClientRect(), side = (e.clientX - P.left) / P.width;
+  let best = null, gap = P.height * .012;
+  for (const g of el.querySelectorAll('[data-id]')) {
+    const r = g.getBoundingClientRect();
+    if (!r.height || e.clientX < r.left - 14 || e.clientX > r.right + 14) continue;
+    const d = Math.max(r.top - e.clientY, e.clientY - r.bottom, 0);
+    if (d <= gap) { best = g; gap = d - .01; }
+  }
+  const it = best && menu.items.find((i) => i.id === best.dataset.id);
+  if (it) return openDish(it);
+  const left = el.classList.contains('left');
+  if (!el.plan.cats?.length) { book.step(left ? -1 : 1); return; } // covers: a tap turns them
+  if (side < .13 && (left || !book.spread)) book.step(-1);
+  else if (side > .87 && !left) book.step(1);
+}
+shell.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('.hit')) { e.preventDefault(); openDish(menu.items.find((i) => i.id === e.target.dataset.item)); } });
+
+// ---------- buttons and keys
+document.querySelectorAll('.cover').forEach((a) => a.addEventListener('click', (e) => { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); if (book) enter(a.dataset.book); }));
+$('.find').onclick = () => book && openFinder(true);
+$('.dock .search').onclick = () => openFinder(true);
+$('.dock .all').onclick = () => openFinder(false);
+$('.prev').onclick = () => book.step(-1);
+$('.next').onclick = () => book.step(1);
+$('.dock .zoom').onclick = (e) => {
+  book.finish();
+  book.zoom = !book.zoom;
+  book.fit();
+  const b = e.currentTarget;
+  b.setAttribute('aria-pressed', book.zoom);
+  $('span', b).textContent = book.zoom ? 'Fit page' : 'Larger';
+};
+addEventListener('keydown', (e) => {
+  if (!book || document.querySelector('dialog[open]') || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.key === '/') { e.preventDefault(); openFinder(true); return; }
+  if (body.dataset.view !== 'book') return;
+  const d = { ArrowRight: 1, PageDown: 1, ArrowLeft: -1, PageUp: -1 }[e.key];
+  if (d) { e.preventDefault(); book.step(d, .4); }
+  if (e.key === 'Home') book.go(0, .4);
+  if (e.key === 'End') book.go(book.views.length - 1, .4);
+  if (e.key === 'Escape') history.state?.book ? history.back() : (history.replaceState(null, '', location.pathname), leave());
+});
+addEventListener('popstate', route);
+
+// ---------- data
+function build() {
+  plan = planPages(menu, layout);
+  for (const p of plan) if (p.kind === 'printed') p.slots = new Set(menu.items.filter((i) => i.slot && +i.slot.slice(1, 3) === p.n).map((i) => i.slot)); // p04-10 is on page 4
+  list = index(menu);
+  const keys = new Set(plan.map((p) => p.key));
+  for (const k of pages.keys()) if (!keys.has(k)) { pages.get(k).remove(); pages.delete(k); }
+  fillHome();
+  const key = book.open()[0]?.key;
+  book.set(plan, keys.has(key) ? key : plan[0].key);
+  if (body.dataset.view === 'book') { rail.dataset.for = ''; changed(); }
+}
 async function refresh() {
   if (document.hidden) return;
   try {
@@ -98,7 +337,6 @@ async function refresh() {
     if (m.rev !== menu.rev) { menu = m; build(); }
   } catch {}
 }
-
 // If the server cannot be reached, show the last menu this phone saw, or the printed menu without prices.
 async function printed() {
   const items = [];
@@ -108,12 +346,17 @@ async function printed() {
 
 const [l, m] = await Promise.all([json('/data/layout.json?v=2'), fetchMenu().catch(() => null)]);
 layout = l;
-menu = m || saved() || (await printed());
+menu = m || store.get('menu') || (await printed());
 if (menu.kit) {
   useAdobe();
   await new Promise((r) => { const k = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: `https://use.typekit.net/${menu.kit}.css`, onload: r, onerror: r }); document.head.append(k); setTimeout(r, 2500); });
 }
 await fontsReady();
+book = new Book($('.stage'), { page, draw, changed, tap });
 build();
+body.classList.add('ready');
+route();
+if (body.dataset.view === 'home' && !calm()) gsap.from('.booklet', { y: 70, opacity: 0, rotation: (i) => (i ? 14 : -14), duration: .75, stagger: .09, ease: 'power3.out', clearProps: 'transform,opacity' });
+(window.requestIdleCallback || setTimeout)(() => layout.pages.filter((p) => p.has).forEach((p) => load(p.n).catch(() => {})));
 setInterval(refresh, 60_000);
 document.addEventListener('visibilitychange', refresh);
