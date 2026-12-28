@@ -8,7 +8,7 @@ const make = (tag, props = {}, ...kids) => { const e = Object.assign(document.cr
 const icon = (id) => { const t = document.createElement('template'); t.innerHTML = `<svg aria-hidden="true"><use href="#i-${id}"/></svg>`; return t.content.firstChild; };
 const json = async (u, o) => { const r = await fetch(u, o); if (!r.ok) throw new Error(u + ' ' + r.status); return r.json(); };
 const store = { get: (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
-const body = document.body, home = $('#home'), shell = $('#book'), rail = $('.rail'), pill = $('.pill'), finder = $('#finder'), dish = $('#dish');
+const body = document.body, home = $('#home'), shell = $('#book'), groups = $('.groups'), pill = $('.pill'), panel = $('#panel'), dock = $('.dock'), finder = $('#finder'), dish = $('#dish');
 
 const pageData = new Map();
 const load = (n) => pageData.get(n) || pageData.set(n, json(`/data/p${String(n).padStart(2, '0')}.json?v=2`).catch((e) => { pageData.delete(n); throw e; })).get(n);
@@ -62,37 +62,106 @@ const holds = (p, it) => (it.slot ? p.kind === 'printed' && p.slots?.has(it.slot
 
 function changed(i) {
   const open = book.open(i), sec = open[0].section, cats = shown(i);
-  if (body.dataset.book !== sec || !rail.dataset.for) { body.dataset.book = sec; fillRail(sec); }
-  const on = [...rail.querySelectorAll('button[data-cat]')].filter((b) => { const y = cats.has(b.dataset.cat); y ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current'); return y; });
-  movePill(on);
+  if (body.dataset.book !== sec || !groups.dataset.for) { body.dataset.book = sec; fillGroups(sec); }
+  const on = menu.cats.filter((c) => c.section === sec && cats.has(c.id));
+  if (!cats.has(want)) want = '';
+  // A page can hold sections of two groups: the one the customer chose wins, then the one with most sections here.
+  const count = (g) => on.filter((c) => groupOf(c) === g.id).length;
+  const now = want ? groupOf(on.find((c) => c.id === want)) : on.length ? [...GROUPS[sec]].sort((a, b) => count(b) - count(a))[0].id : '';
+  movePill(now);
+  for (const b of panel.querySelectorAll('[data-cat]')) cats.has(b.dataset.cat) ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current');
   const mine = plan.filter((p) => p.section === sec), last = mine.indexOf(open.at(-1)) + 1;
   gsap.to('.progress', { scaleX: last / mine.length, duration: calm() ? 0 : .5, ease: 'power2.out' });
   $('.prev').disabled = (i ?? book.at) === 0;
   $('.next').disabled = (i ?? book.at) === book.views.length - 1;
   if (i !== undefined && !calm()) return; // still turning: the rest waits until the page has landed
-  const names = on.map((b) => b.textContent).join(', ');
+  const names = on.map((c) => c.name).join(', ');
   $('#say').textContent = names || (sec === 'food' ? 'Food menu cover' : 'Drinks menu cover');
-  history.replaceState(history.state, '', '#' + (on[0]?.dataset.cat || sec));
+  history.replaceState(history.state, '', '#' + (want || on[0]?.id || sec));
 }
-function fillRail(sec) {
-  rail.dataset.for = sec;
-  const other = sec === 'food' ? 'drinks' : 'food';
-  rail.replaceChildren(pill, ...menu.cats.filter((c) => c.section === sec && pageOf(c.id)).map((c) => {
-    const b = make('button', { type: 'button', textContent: c.name, onclick: () => toSection(c.id) });
-    b.dataset.cat = c.id;
+// The sections in a few groups that always fit on the bar. A section the owner adds later goes to the last group (food) or by its kind (drinks).
+const GROUPS = {
+  food: [
+    { id: 'starters', name: 'Starters', full: 'Breakfast & starters', cats: ['break-fast', 'starters-soupes', 'salad-bar'] },
+    { id: 'mains', name: 'Mains', full: 'Main dishes', cats: ['main-courses', 'grills-bbq', 'specialities', 'asian-dishes', 'sizzling', 'noodles'] },
+    { id: 'fast', name: 'Burgers', full: 'Pizza & burgers', cats: ['pizza', 'burgers', 'sandwiches', 'wraps', 'pasta'] },
+    { id: 'local', name: 'Local', full: 'Local food', cats: ['luwombo', 'boilo', 'ugali', 'veg-plates', 'boilo-2', 'gnut-box', 'accompagnements'] },
+    { id: 'more', name: 'More', full: 'Snacks & more', cats: ['snacks', 'bakery', 'kids-menu', 'extras', 'reservation'] },
+  ],
+  drinks: [
+    { id: 'coffee', name: 'Coffee', full: 'Coffee', cats: ['coffee', 'flavored-coffee', 'special-coffees', 'speciality-coffee', 'iced-coffee', 'blended-coffees'] },
+    { id: 'tea', name: 'Tea', full: 'Tea', cats: ['tea', 'iced-tea', 'fruits-tea', 'iced-fruits-tea'] },
+    { id: 'cold', name: 'Juices', full: 'Juices & soft drinks', cats: ['fresh-juices', 'smoothies', 'milk-shakes', 'mojito', 'soft-drinks'] },
+    { id: 'bar', name: 'Bar', full: 'Beer & spirits', cats: ['beers', 'cocktail', 'whiskey', 'gin', 'vodka', 'tequila', 'cognac', 'liquors', 'liquor'] },
+    { id: 'wine', name: 'Wine', full: 'Wine & champagne', cats: ['champagne', 'sparkling-wine', 'red-wines', 'white-wines', 'wines', 'wine-glasses'] },
+  ],
+};
+const groupOf = (c) => (GROUPS[c.section].find((g) => g.cats.includes(c.id)) || GROUPS[c.section].find((g) => g.id === (c.section === 'food' ? 'more' : c.layout === 'table' ? 'bar' : 'cold'))).id;
+const inGroup = (sec, id) => {
+  const g = GROUPS[sec].find((k) => k.id === id), at = (c) => { const i = g.cats.indexOf(c.id); return i < 0 ? 99 : i; };
+  return menu.cats.filter((c) => c.section === sec && groupOf(c) === id && pageOf(c.id)).sort((a, b) => at(a) - at(b));
+};
+const plain = (n) => (n === n.toUpperCase() ? n[0] + n.slice(1).toLowerCase() : n);
+let want = '', opened = '';
+
+function fillGroups(sec) {
+  groups.dataset.for = sec;
+  closePanel(true);
+  groups.replaceChildren(pill, ...GROUPS[sec].filter((g) => inGroup(sec, g.id).length).map((g) => {
+    const b = make('button', { type: 'button', onclick: () => (opened === g.id ? closePanel() : openPanel(sec, g.id)) }, icon(g.id), make('span', { className: 'short', textContent: g.name }), make('span', { className: 'long', textContent: g.full }));
+    b.dataset.group = g.id;
+    b.setAttribute('aria-expanded', 'false');
+    b.setAttribute('aria-controls', 'panel');
     return b;
-  }), make('button', { type: 'button', className: 'other', textContent: other === 'food' ? 'Food menu' : 'Drinks menu', onclick: () => toCover(other) }));
-  rail.scrollLeft = 0;
+  }));
+  for (const b of document.querySelectorAll('.books button')) b.setAttribute('aria-pressed', b.dataset.to === sec);
   gsap.set(pill, { opacity: 0 });
-  if (!calm()) gsap.from(rail.querySelectorAll('button'), { opacity: 0, x: 18, duration: .35, stagger: { amount: .12 }, ease: 'power3.out', clearProps: 'all' });
 }
-// One pill covers every section that is on the open pages.
-function movePill(on) {
-  if (!on.length) { gsap.to(pill, { opacity: 0, duration: .2 }); rail.scrollTo({ left: 0, behavior: calm() ? 'auto' : 'smooth' }); return; }
-  const a = on[0].offsetLeft, b = on.at(-1).offsetLeft + on.at(-1).offsetWidth, first = +gsap.getProperty(pill, 'opacity') < .05;
-  gsap.to(pill, { x: a, width: b - a, opacity: 1, duration: first || calm() ? 0 : .5, ease: 'power3.out', overwrite: true });
-  const room = rail.clientWidth, left = b - a > room - 40 ? a - 20 : (a + b) / 2 - room / 2;
-  rail.scrollTo({ left, behavior: calm() ? 'auto' : 'smooth' });
+function movePill(id) {
+  const b = id && groups.querySelector(`[data-group="${id}"]`);
+  for (const k of groups.querySelectorAll('button')) k === b ? k.setAttribute('aria-current', 'true') : k.removeAttribute('aria-current');
+  if (!b) { gsap.to(pill, { opacity: 0, duration: .2 }); return; }
+  const first = +gsap.getProperty(pill, 'opacity') < .05;
+  gsap.to(pill, { x: b.offsetLeft, width: b.offsetWidth, opacity: 1, duration: first || calm() ? 0 : .5, ease: 'power3.out', overwrite: true });
+}
+
+// The bar itself grows upwards and shows the sections of one group.
+function openPanel(sec, id) {
+  const g = GROUPS[sec].find((k) => k.id === id), other = sec === 'food' ? 'drinks' : 'food', cats = shown(), seen = new Set(), inner = $('.inner', panel);
+  const from = opened ? panel.offsetHeight : 0;
+  inner.replaceChildren(
+    make('div', { className: 'top' }, make('h2', { textContent: g.full }), make('button', { type: 'button', className: 'swap', textContent: other === 'food' ? 'Food menu' : 'Drinks menu', onclick: () => { closePanel(); toCover(other); } })),
+    make('div', { className: 'tiles' }, ...inGroup(sec, id).map((c) => {
+      const own = menu.items.filter((i) => i.cat === c.id && i.slot !== 'p11-13'), key = c.name.toLowerCase().replace(/s$/, '');
+      // two sections can share a name (Boilo): the second one also says what is in it
+      const name = plain(c.name) + (seen.has(key) && own.length ? `: ${own[0].name.trim().toLowerCase()}` : '');
+      seen.add(key);
+      const b = make('button', { type: 'button', onclick: () => { closePanel(); toSection(c.id); } }, make('b', { textContent: name }), make('small', { textContent: own.length, ariaLabel: `${own.length} ${sec === 'food' ? 'dishes' : 'drinks'}` }));
+      b.dataset.cat = c.id;
+      if (cats.has(c.id)) b.setAttribute('aria-current', 'true');
+      return b;
+    })));
+  opened = id;
+  panel.hidden = false;
+  dock.classList.add('open');
+  for (const b of groups.querySelectorAll('button')) b.setAttribute('aria-expanded', b.dataset.group === id);
+  gsap.killTweensOf([panel, '.veil']);
+  gsap.to('.veil', { autoAlpha: 1, duration: calm() ? 0 : .25 });
+  gsap.set(panel, { height: 'auto' });
+  if (calm()) return;
+  gsap.from(panel, { height: from, duration: .42, ease: 'expo.out', clearProps: 'height' });
+  gsap.from(inner.querySelectorAll('.top, .tiles button'), { opacity: 0, y: 12, duration: .3, stagger: { amount: .1 }, ease: 'power3.out', clearProps: 'all' });
+}
+function closePanel(now) {
+  if (!opened) return;
+  opened = '';
+  dock.classList.remove('open');
+  for (const b of groups.querySelectorAll('button')) b.setAttribute('aria-expanded', 'false');
+  gsap.killTweensOf([panel, '.veil']);
+  const still = now === true || calm();
+  gsap.to('.veil', { autoAlpha: 0, duration: still ? 0 : .2 });
+  if (still) { panel.hidden = true; gsap.set(panel, { clearProps: 'height' }); return; }
+  gsap.to(panel, { height: 0, duration: .24, ease: 'power3.inOut', onComplete: () => { panel.hidden = true; gsap.set(panel, { clearProps: 'height' }); } });
 }
 
 const viewOf = (p) => book.find(p.key);
@@ -100,7 +169,8 @@ const toCover = (sec) => book.go(viewOf(plan.find((p) => p.section === sec)));
 async function toSection(id) {
   const p = pageOf(id);
   if (!p) return;
-  await book.go(viewOf(p));
+  want = id;
+  if (shown().has(id) && book.open().includes(p)) changed(); else await book.go(viewOf(p));
   history.replaceState(history.state, '', '#' + id);
   const el = pages.get(p.key), name = menu.cats.find((c) => c.id === id).name;
   const head = [...el.querySelectorAll('[role=heading]')].find((h) => h.getAttribute('aria-label') === name);
@@ -152,7 +222,7 @@ async function enter(sec, target) {
   body.dataset.book = sec;
   history.pushState({ book: true }, '', '#' + sec);
   view('book');
-  rail.dataset.for = '';
+  groups.dataset.for = '';
   book.zoom = false;
   book.fit();
   book.arrange(cover.key);
@@ -172,6 +242,7 @@ async function enter(sec, target) {
 }
 function leave() {
   document.querySelectorAll('dialog[open]').forEach((d) => d.close());
+  closePanel(true);
   book.finish();
   home.hidden = false;
   view('home');
@@ -185,7 +256,8 @@ function route() {
   if (!id) { if (body.dataset.view === 'book') leave(); return; }
   const p = pageOf(id) || plan.find((q) => q.section === id);
   if (!p) return;
-  if (body.dataset.view === 'book') { book.go(viewOf(p)); return; }
+  want = pageOf(id) ? id : '';
+  if (body.dataset.view === 'book') { closePanel(); book.go(viewOf(p)); return; }
   home.hidden = true;
   body.dataset.book = p.section;
   view('book');
@@ -300,8 +372,10 @@ shell.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === '
 // ---------- buttons and keys
 document.querySelectorAll('.cover').forEach((a) => a.addEventListener('click', (e) => { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); if (book) enter(a.dataset.book); }));
 $('.find').onclick = () => book && openFinder(true);
-$('.dock .search').onclick = () => openFinder(true);
-$('.dock .all').onclick = () => openFinder(false);
+$('.dock .search').onclick = () => { closePanel(); openFinder(true); };
+$('.veil').onclick = () => closePanel();
+for (const b of document.querySelectorAll('.books button')) b.onclick = () => { closePanel(); if (body.dataset.book !== b.dataset.to) toCover(b.dataset.to); };
+addEventListener('resize', () => { const b = groups.querySelector('[aria-current]'); if (b) gsap.set(pill, { x: b.offsetLeft, width: b.offsetWidth }); });
 $('.prev').onclick = () => book.step(-1);
 $('.next').onclick = () => book.step(1);
 $('.dock .zoom').onclick = (e) => {
@@ -317,9 +391,10 @@ addEventListener('keydown', (e) => {
   if (e.key === '/') { e.preventDefault(); openFinder(true); return; }
   if (body.dataset.view !== 'book') return;
   const d = { ArrowRight: 1, PageDown: 1, ArrowLeft: -1, PageUp: -1 }[e.key];
-  if (d) { e.preventDefault(); book.step(d, .4); }
+  if (d) { e.preventDefault(); closePanel(); book.step(d, .4); }
   if (e.key === 'Home') book.go(0, .4);
   if (e.key === 'End') book.go(book.views.length - 1, .4);
+  if (e.key === 'Escape' && opened) { const b = groups.querySelector('[aria-expanded=true]'); closePanel(); b?.focus(); return; }
   if (e.key === 'Escape') history.state?.book ? history.back() : (history.replaceState(null, '', location.pathname), leave());
 });
 addEventListener('popstate', route);
@@ -334,7 +409,7 @@ function build() {
   fillHome();
   const key = book.open()[0]?.key;
   book.set(plan, keys.has(key) ? key : plan[0].key);
-  if (body.dataset.view === 'book') { rail.dataset.for = ''; changed(); }
+  if (body.dataset.view === 'book') { groups.dataset.for = ''; changed(); }
 }
 async function refresh() {
   if (document.hidden) return;
