@@ -32,6 +32,12 @@
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
 
+# The page menu of afripotcuisine.kitchen, loaded there by a Netlify snippet.
+[[headers]]
+  for = "/site-nav/*"
+  [headers.values]
+    Cache-Control = "public, max-age=600"
+
 [[headers]]
   for = "/admin/*"
   [headers.values]
