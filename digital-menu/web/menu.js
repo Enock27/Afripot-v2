@@ -247,7 +247,7 @@ function results() {
   if (!found.length) { out.replaceChildren(make('p', { className: 'none', textContent: `Nothing matches “${q}”. Try a shorter word, or pick a section.` }), ...sections()); return; }
   out.replaceChildren(make('ul', { className: 'found' }, ...found.map(({ it, cat }) => make('li', {}, make('button', { type: 'button', onclick: async () => { await closeSheet(finder); toItem(it); } },
     make('b', { textContent: it.name }),
-    make('span', { className: 'cost', textContent: it.price != null && it.price2 != null ? `${units(it)[0]} ${cost(it.price)}\nBottle ${cost(it.price2)}` : [it.price, it.price2].filter((n) => n != null).map(cost).join('') }),
+    make('span', { className: 'cost', textContent: it.price != null && it.price2 != null ? `${units(it)[0]} ${cost(it.price)}\nBottle ${cost(it.price2)}` : [part(it), ...[it.price, it.price2].filter((n) => n != null).map(cost)].filter(Boolean).join(' ') }),
     make('small', { textContent: [cat.name, it.desc].filter(Boolean).join(': ') }))))));
   out.scrollTop = 0;
 }
@@ -255,7 +255,10 @@ input.addEventListener('input', results);
 $('form', finder).addEventListener('submit', (e) => { e.preventDefault(); $('.found button', finder)?.click(); });
 
 // What the two prices of a drinks table are for: one shot (or glass), and the whole bottle.
-const units = (it) => [/glass/i.test(it.measure) ? '1 glass' : /shot/i.test(it.measure) ? '1 shot' : 'Price', it.cat === 'wine-glasses' ? 'Price' : 'Whole bottle'];
+// A line can also be a part of a bottle, a double shot, a glass or a pitcher; then its size is the label.
+const PART = { '1/2 bottle': 'Half bottle', '1/4 bottle': 'Quarter bottle', '1/8 bottle': '1/8 bottle', '2 shots': '2 shots', '1 shot': '1 shot', '1 glass': '1 glass', '1 pitcher': '1 pitcher' };
+const part = (it) => PART[it.measure];
+const units = (it) => part(it) ? [part(it), part(it)] : [/glass/i.test(it.measure) ? '1 glass' : /shot/i.test(it.measure) ? '1 shot' : 'Price', it.cat === 'wine-glasses' ? 'Price' : 'Whole bottle'];
 function openDish(it) {
   const c = menu.cats.find((k) => k.id === it.cat), table = c?.layout === 'table';
   const [one, whole] = table ? units(it) : ['Price', ''];
@@ -268,7 +271,7 @@ function openDish(it) {
     make('h2', { id: 'dish-name', textContent: it.name, tabIndex: -1, autofocus: true }),
     c && make('p', { className: 'where', textContent: c.name }),
     it.desc && make('p', { className: 'desc', textContent: it.desc }),
-    it.measure && make('p', { className: 'desc', textContent: it.measure }),
+    it.measure && it.measure !== 'bottle' && !part(it) && make('p', { className: 'desc', textContent: it.measure }),
     prices.length && make('dl', {}, ...prices.map(([k, n]) => make('div', {}, make('dt', { textContent: k }), make('dd', { textContent: `${cost(n)} RWF` })))),
   ].filter(Boolean));
   openSheet(dish);

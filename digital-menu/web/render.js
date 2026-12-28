@@ -186,29 +186,41 @@ const COLS = [42, 121, 247, 305, 375, 440];
 export function planPages(menu, layout) {
   const extra = new Map(), out = [];
   for (const it of menu.items) if (!it.slot) (extra.get(it.cat) || extra.set(it.cat, []).get(it.cat)).push(it);
-  const after = new Map();
+  const after = new Map(), near = { food: 11, drinks: 24 };
   for (const c of menu.cats) {
-    if (!extra.has(c.id)) continue;
+    // A section with no printed page follows the section before it.
     const own = layout.pages.filter((p) => p.cats.includes(c.id)).at(-1);
-    const n = own ? own.n : c.section === 'food' ? 11 : 24;
+    const n = near[c.section] = own ? own.n : near[c.section];
+    if (!extra.has(c.id)) continue;
     (after.get(n) || after.set(n, []).get(n)).push(c);
+  }
+  // A short list waits for the next one, so that two of them share a page.
+  const tall = (cs, sec) => cs.reduce((h, c) => h + 38 + extra.get(c.id).reduce((k, it) => k + 25 + (it.desc ? 12.9 * Math.ceil(it.desc.length / 62) : 0), 0), 0) / (LIST[sec].end - LIST[sec].top);
+  for (const p of layout.pages) {
+    const mine = (after.get(p.n) || []).filter((c) => c.layout === 'list'), next = layout.pages.find((q) => q.n === p.n + 1 && q.section === p.section && (after.get(q.n) || []).some((c) => c.layout === 'list'));
+    if (!mine.length || !next) continue;
+    const then = after.get(next.n).filter((c) => c.layout === 'list');
+    if (tall([...mine, ...then], p.section) <= 1) {
+      after.set(p.n, after.get(p.n).filter((c) => c.layout !== 'list'));
+      after.set(next.n, [...mine, ...after.get(next.n)]);
+    }
   }
   for (const p of layout.pages) {
     out.push({ kind: 'printed', key: 'p' + p.n, art: 'p' + String(p.n).padStart(2, '0'), ...p });
     const cs = after.get(p.n) || [];
     for (const kind of ['list', 'table']) {
       const mine = cs.filter((c) => c.layout === kind);
-      if (mine.length) (kind === 'list' ? listPages : tablePages)(mine, extra, menu, p.section).forEach((q, i) => out.push({ ...q, kind: 'extra', key: `p${p.n}-${kind}${i + 1}`, section: p.section, cats: mine.map((c) => c.id) }));
+      if (mine.length) (kind === 'list' ? listPages : tablePages)(mine, extra, menu, p.section).forEach((q, i) => out.push({ ...q, kind: 'extra', key: `p${p.n}-${kind}${i + 1}`, section: p.section }));
     }
   }
   return out;
 }
 function listPages(cats, extra, menu, section) {
   const G = LIST[section], pages = [];
-  let o, y;
-  const open = () => { o = ''; y = G.top; };
-  const close = () => pages.push({ art: G.art, w: G.w, h: G.h, svg: `<svg viewBox="0 0 ${G.w} ${G.h}" fill="#fff" role="list">${o}</svg>` });
-  const head = (c) => { o += `<g role="heading" aria-level="2" aria-label="${esc(c.name)}">${text(c.name, G.mid, y, 'h', G.head, { fill: YELLOW, anchor: 'middle' })}</g>`; y += 24; };
+  let o, y, on;
+  const open = () => { o = ''; y = G.top; on = new Set(); };
+  const close = () => pages.push({ cats: [...on], art: G.art, w: G.w, h: G.h, svg: `<svg viewBox="0 0 ${G.w} ${G.h}" fill="#fff" role="list">${o}</svg>` });
+  const head = (c) => { on.add(c.id); o += `<g role="heading" aria-level="2" aria-label="${esc(c.name)}">${text(c.name, G.mid, y, 'h', G.head, { fill: YELLOW, anchor: 'middle' })}</g>`; y += 24; };
   open();
   for (const c of cats) {
     if (y > G.top) y += 14;
@@ -232,8 +244,8 @@ function listPages(cats, extra, menu, section) {
 }
 function tablePages(cats, extra, menu) {
   const rows = cats.flatMap((c) => extra.get(c.id).map((it) => [c, it])), pages = [], w = 481.89, h = 765.354, H = 20.45, Y = 82;
-  for (let a = 0; a < rows.length; a += 23) {
-    const part = rows.slice(a, a + 23), bottom = Y + part.length * H;
+  for (let a = 0; a < rows.length; a += 24) {
+    const part = rows.slice(a, a + 24), bottom = Y + part.length * H;
     let o = '<g stroke="#fff" stroke-width="1.4" stroke-linecap="square">';
     for (let i = 0; i <= part.length; i++) o += `<path d="M${COLS[0]} ${n2(Y + i * H)}H${COLS[5]}"/>`;
     for (const x of COLS) o += `<path d="M${x} ${Y}V${n2(bottom)}"/>`;
@@ -244,7 +256,7 @@ function tablePages(cats, extra, menu) {
         + (it.price != null ? text(money(it.price, null, menu.style, ''), 372, y, 'tb', 10.28, { anchor: 'end' }) : '')
         + (it.price2 != null ? text(money(it.price2, null, menu.style, ''), 432, y, 'tb', 10.28, { anchor: 'end' }) : ''), [42, y - 14, 398, 20]);
     });
-    pages.push({ art: 'blank-table', w, h, svg: `<svg viewBox="0 0 ${w} ${h}" role="list">${o}</g></svg>` });
+    pages.push({ cats: [...new Set(part.map(([c]) => c.id))], art: 'blank-table', w, h, svg: `<svg viewBox="0 0 ${w} ${h}" role="list">${o}</g></svg>` });
   }
   return pages;
 }
