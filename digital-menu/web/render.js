@@ -103,7 +103,9 @@ function listItem(it, s, p, id, style) {
       for (let i = 1, x = D[0][0] - pitch; x > end; i++, x -= pitch) o += `<path transform="translate(${n2(-i * pitch)} 0)" d="${D[0][1]}"/>`;
     }
   }
-  if (it.price != null && s.kind !== 'note') o += price(money(it.price, s, style), s.px, y, size, p.maxX - s.px + 6, s.tr);
+  // Two beers share a line: the left price stops before the next name.
+  const beside = Object.values(p.slots).find((q) => q !== s && Math.abs(q.y - s.y) < 1 && q.nx > s.px);
+  if (it.price != null && s.kind !== 'note') o += price(money(it.price, s, style), s.px, y, size, (beside ? beside.nx - 3 : p.maxX + 6) - s.px, s.tr);
   if (same(it.desc, s.desc)) {
     for (const r of s.d) o += run(r, id);
   } else if (it.desc) {

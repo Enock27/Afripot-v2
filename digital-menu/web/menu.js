@@ -247,16 +247,19 @@ function results() {
   if (!found.length) { out.replaceChildren(make('p', { className: 'none', textContent: `Nothing matches “${q}”. Try a shorter word, or pick a section.` }), ...sections()); return; }
   out.replaceChildren(make('ul', { className: 'found' }, ...found.map(({ it, cat }) => make('li', {}, make('button', { type: 'button', onclick: async () => { await closeSheet(finder); toItem(it); } },
     make('b', { textContent: it.name }),
-    make('span', { className: 'cost', textContent: [it.price, it.price2].filter((n) => n != null).map(cost).join(' / ') }),
+    make('span', { className: 'cost', textContent: it.price != null && it.price2 != null ? `${units(it)[0]} ${cost(it.price)}\nBottle ${cost(it.price2)}` : [it.price, it.price2].filter((n) => n != null).map(cost).join('') }),
     make('small', { textContent: [cat.name, it.desc].filter(Boolean).join(': ') }))))));
   out.scrollTop = 0;
 }
 input.addEventListener('input', results);
 $('form', finder).addEventListener('submit', (e) => { e.preventDefault(); $('.found button', finder)?.click(); });
 
+// What the two prices of a drinks table are for: one shot (or glass), and the whole bottle.
+const units = (it) => [/glass/i.test(it.measure) ? '1 glass' : /shot/i.test(it.measure) ? '1 shot' : 'Price', it.cat === 'wine-glasses' ? 'Price' : 'Whole bottle'];
 function openDish(it) {
   const c = menu.cats.find((k) => k.id === it.cat), table = c?.layout === 'table';
-  const prices = [[table && it.price2 != null ? 'Per shot' : 'Price', it.price], ['Per bottle', it.price2]].filter(([, n]) => n != null);
+  const [one, whole] = table ? units(it) : ['Price', ''];
+  const prices = [[one, it.price], [whole, it.price2]].filter(([, n]) => n != null);
   const box = $('.body', dish);
   box.className = it.photo ? 'body with-photo' : 'body';
   box.replaceChildren(...[
