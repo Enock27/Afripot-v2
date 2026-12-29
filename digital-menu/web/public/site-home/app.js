@@ -117,6 +117,22 @@ $(".ft form").onsubmit=e=>{e.preventDefault();const v=$("input",e.target).value.
 
 /* the dish follows the mouse a little */
 if(!calm&&matchMedia("(hover:hover) and (min-width:861px)").matches){const h=$(".hero"),d=$(".dish .pot"),s=$(".dish .side");h.onpointermove=e=>{const a=e.clientX/innerWidth-.5,b=e.clientY/innerHeight-.5;d.style.transform=`translate(${a*-16}px,${b*-10}px) rotate(${a*2.5}deg)`;s.style.translate=`${a*24}px ${b*16}px`}}
+/* back to top: the pot fills its ring on the way down and flies home on the way up */
+{const u=$(".up"),im=$("img",u),tx=$("span",u);let busy=false;
+const see=()=>{const y=scrollY,max=document.documentElement.scrollHeight-innerHeight,f=max>0?Math.min(1,y/max):0,end=max-y<170;
+  if(!busy)u.classList.toggle("on",y>innerHeight*.8);u.classList.toggle("lift",end);u.classList.toggle("say2",end);u.style.setProperty("--o",100-f*100);tx.textContent=end?"Still hungry?":f>.5?"Back up?":"Up we go!"};
+addEventListener("scroll",see,{passive:true});addEventListener("resize",see);see();
+u.onclick=()=>{if(busy)return;const home=()=>$(".logo").focus({preventScroll:true});
+  if(calm){scrollTo({top:0,behavior:"instant"});home();return}
+  busy=true;[320,430,560,720].forEach((h,i)=>setTimeout(()=>pop(h),i*85));
+  const r=im.getBoundingClientRect(),c=im.cloneNode();c.className="fly";c.style.cssText=`left:${r.left}px;top:${r.top}px;width:${r.width}px`;
+  for(let i=0;i<6;i++){const p=document.createElement("i"),s=12+i%3*8;p.className="puff";p.style.cssText=`left:${r.left+r.width/2-s/2}px;top:${r.bottom-s}px;width:${s}px;height:${s}px`;document.body.append(p);p.animate([{transform:"scale(.3)",opacity:1},{transform:`translate(${(i-2.5)*22}px,${14-i%2*26}px) scale(1.3)`,opacity:1,offset:.6},{transform:`translate(${(i-2.5)*30}px,${4-i%2*34}px) scale(0)`,opacity:0}],{duration:620+i*40,easing:"ease-out"}).onfinish=()=>p.remove()}
+  document.body.append(c);im.style.opacity=0;
+  c.animate([{transform:"none"},{transform:"translateY(9px) scale(1.18,.78)",offset:.14},{transform:"translateY(-60px) scale(.9,1.2) rotate(-8deg)",offset:.3},{transform:`translate(-60px,${-r.top-160}px) rotate(-380deg) scale(1.5)`}],{duration:1050,easing:"cubic-bezier(.5,0,.6,1)"}).onfinish=()=>c.remove();
+  setTimeout(()=>scrollTo({top:0,behavior:"smooth"}),170);
+  let n=0;const wait=setInterval(()=>{if(scrollY>4&&n++<60)return;clearInterval(wait);u.classList.remove("on");home();
+    $(".dish .pot").animate([{transform:"translateY(-150px) rotate(-12deg)"},{transform:"translateY(16px) scale(1.06,.9)",offset:.5},{transform:"translateY(-16px) scale(.98,1.03)",offset:.72},{transform:"none"}],{duration:700,easing:"ease-out"});pop(260);
+    setTimeout(()=>{im.style.opacity="";busy=false;see()},500)},60)}}
 drawBag();
 /* today's prices from the digital menu; without an answer the page keeps the ones above */
 fetch(location.hostname.startsWith("menu.")?"/api/menu":"/site-home/menu").then(r=>r.ok?r.json():Promise.reject()).then(d=>{const m=Object.fromEntries(d.items.map(i=>[i.id,i]));if(!m["p10-03"]&&d.items.length<50)return;

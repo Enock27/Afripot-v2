@@ -271,6 +271,16 @@ dialog{border:0;color:var(--ink);max-width:none;max-height:none}dialog::backdrop
 .pm header{display:flex;justify-content:space-between;align-items:center}.pm .x{background:#fff;color:var(--ink)}.pm nav{margin:auto 0;display:grid}.pm header img{background:var(--green);border-radius:16px;padding:6px 8px;width:76px;height:auto}.pm nav a{white-space:nowrap;font-weight:850;font-stretch:125%;text-transform:uppercase;font-size:min(8.9vw,44px);line-height:1.38}.pm .btns{display:flex;gap:10px;flex-wrap:wrap}.pm .btn{min-height:50px;font-size:16px;padding:0 22px}
 .toast{visibility:hidden;position:fixed;left:50%;bottom:22px;z-index:20;transform:translate(-50%,140%);background:var(--ink);color:#fff;border:2px solid #fff;border-radius:99px;padding:14px 22px;font:400 18px/1 var(--fat);transition:transform .35s cubic-bezier(.3,1.5,.5,1),visibility .35s;white-space:nowrap;pointer-events:none}.toast.on{visibility:visible;transform:translate(-50%,0)}
 
+/* back to top: the pot */
+.up{position:fixed;right:18px;bottom:18px;z-index:15;width:74px;height:74px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px var(--ink),0 10px 22px rgba(0,0,0,.3);display:grid;place-items:center;visibility:hidden;opacity:0;transform:translateY(120px) rotate(40deg);transition:transform .45s cubic-bezier(.3,1.5,.5,1),opacity .2s,visibility .45s}
+.up.on{visibility:visible;opacity:1;transform:none}.up.on.lift{transform:translateY(-62px)}
+.up svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}.up circle{fill:none;stroke:#dedede;stroke-width:6}.up circle+circle{stroke:var(--orange);stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:var(--o,100)}
+.up img{position:relative;width:50px;filter:drop-shadow(0 4px 4px rgba(0,0,0,.35));transition:transform .3s cubic-bezier(.3,1.7,.5,1)}
+.up span{position:absolute;right:calc(100% + 12px);top:50%;padding:11px 14px;border-radius:12px;background:var(--orange);color:var(--ink);font-size:17px;white-space:nowrap;transform:translateY(-50%) rotate(-4deg) scale(.4);transform-origin:100% 50%;opacity:0;transition:transform .3s cubic-bezier(.3,1.7,.5,1),opacity .15s;pointer-events:none}
+.up.say2 span,.up:focus-visible span{opacity:1;transform:translateY(-50%) rotate(-4deg)}
+@media (hover:hover){.up:hover img{transform:translateY(-5px) rotate(-10deg) scale(1.1)}.up:hover span{opacity:1;transform:translateY(-50%) rotate(-4deg)}}
+.fly{position:fixed;z-index:16;pointer-events:none;margin:0}.puff{position:fixed;z-index:14;border-radius:50%;background:#fff;box-shadow:0 0 0 2.5px var(--ink);pointer-events:none}
+
 @media (min-width:861px) and (max-width:1120px){body{font-size:15.5px}.bar nav,.btn,.chip,.fact,.it p,.card p,.cols{font-size:max(13.5px,calc(16*var(--u)))}.bar nav{gap:22px;margin-left:24px}.ing strong,.slip{font-size:13.5px}.days small,.sub,.ing small{font-size:12px}.it{height:calc(400*var(--u))}}
 @media (max-width:860px){
 :root{--u:.82px;--m:20px;--r:26px}
@@ -307,5 +317,6 @@ h2,.big{font-size:min(var(--h,9vw),84px);line-height:.94;white-space:nowrap}.lin
 .band{height:110px;background-size:110px}
 footer{padding-block:58px 24px}.ft{grid-template-columns:minmax(0,1fr);gap:34px}footer h2{font-size:min(8.6vw,52px);line-height:.92}.ft h2+p{font-size:16px}.ft input{width:auto;flex:1;min-width:0}.ft form .btn{min-height:50px}.cols{font-size:16px}.cols .fat{font-size:17px}.cols a{padding:9px 0}.ft2{margin-top:50px}.ft2 .cui2{width:52%;margin-top:16px}.end{flex-direction:column;align-items:flex-start;font-size:14px;margin-top:34px}.end .btn{min-height:44px;font-size:14px}
 }
+@media (max-width:860px){footer{padding-bottom:96px}.up.on.lift{transform:none}.up{width:62px;height:62px;right:14px;bottom:14px}.up img{width:42px}.up span{font-size:16px}}
 @media (max-width:359px){.today .btn,.slip .bs button{padding:0 9px;font-size:13px}.today .btns{gap:8px}.today .btn{padding:0 15px;font-size:14.5px}.days{padding:10px 8px}.stt{padding:8px 7px;font-size:11.5px}.flap i{width:9.6px;font-size:10.5px}.cols{gap:10px;font-size:14.5px}.say .btn{padding:0 17px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01s!important;scroll-behavior:auto!important}}
