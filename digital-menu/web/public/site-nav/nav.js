@@ -23,10 +23,13 @@
     return e;
   }
   function meta(key, name, v) { tag("meta[" + key + '="' + name + '"]', "meta", (function (o) { o[key] = name; o.content = v; return o; })({})); }
+  // Only while the website's own files still have the old, small logo.
+  if (!head.querySelector('link[href="/icon-192.png"]')) {
   head.querySelectorAll('link[rel~="icon"], link[rel="apple-touch-icon"]').forEach(function (e) { e.remove(); });
   [["icon", "/favicon.ico", "48x48"], ["icon", "/icon-192.png", "192x192"], ["apple-touch-icon", "/apple-touch-icon.png", "180x180"]].forEach(function (i) {
     var l = document.createElement("link"); l.rel = i[0]; l.sizes = i[2]; l.href = MENU + i[1]; head.appendChild(l);
   });
+  }
   meta("property", "og:image", MENU + "/share.jpg");
   meta("name", "twitter:image", MENU + "/share.jpg");
   tag('script[type="application/ld+json"]', "script", { type: "application/ld+json" }).textContent = JSON.stringify({
