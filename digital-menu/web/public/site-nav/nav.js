@@ -1,6 +1,61 @@
 /* AfriPot Cuisine website navigation.
    Loaded on afripotcuisine.kitchen by a Netlify snippet. It replaces the panel that the header's
    "Menu" button opens. If this file can't load, the website's own panel still works. */
+/* What browsers and Google read about each page: the round logo, the page's own title and its real address.
+   The website's files still name the old address, afripotcuisine.com. */
+(function () {
+  "use strict";
+  if (window.__afripotHead) return;
+  window.__afripotHead = true;
+  var SITE = "https://afripotcuisine.kitchen", MENU = "https://menu.afripotcuisine.kitchen";
+  var PAGES = {
+    "/": ["AfriPot Cuisine | African restaurant in Kigali, Rwanda", "AfriPot Cuisine is an African restaurant in Kigali, Rwanda. Mbuzi Choma, Chicken Luwombo, grilled tilapia and more. Open every day, 7:00 to midnight. See the menu and book a table."],
+    "/about": ["About us | AfriPot Cuisine, Kigali", "The story of AfriPot Cuisine, an African restaurant in Kigali, Rwanda: traditional recipes, fresh ingredients and a warm welcome."],
+    "/events": ["Events | AfriPot Cuisine, Kigali", "Events at AfriPot Cuisine, an African restaurant in Kigali, Rwanda."],
+    "/gallery": ["Gallery | AfriPot Cuisine, Kigali", "Photos of the food and the restaurant at AfriPot Cuisine in Kigali, Rwanda."],
+    "/reservation": ["Book a table | AfriPot Cuisine, Kigali", "Book a table at AfriPot Cuisine, an African restaurant in Kigali, Rwanda. Open every day, 7:00 to midnight."],
+    "/contact": ["Contact and map | AfriPot Cuisine, Kigali", "Find AfriPot Cuisine at 19 KN 51 St, Nyarugenge, Kigali. Call +250 795 304 581. Open every day, 7:00 to midnight."],
+  };
+  var head = document.head;
+  function tag(sel, name, attrs) {
+    var e = head.querySelector(sel) || head.appendChild(document.createElement(name));
+    for (var k in attrs) if (e.getAttribute(k) !== attrs[k]) e.setAttribute(k, attrs[k]);
+    return e;
+  }
+  function meta(key, name, v) { tag("meta[" + key + '="' + name + '"]', "meta", (function (o) { o[key] = name; o.content = v; return o; })({})); }
+  head.querySelectorAll('link[rel~="icon"], link[rel="apple-touch-icon"]').forEach(function (e) { e.remove(); });
+  [["icon", "/favicon.ico", "48x48"], ["icon", "/icon-192.png", "192x192"], ["apple-touch-icon", "/apple-touch-icon.png", "180x180"]].forEach(function (i) {
+    var l = document.createElement("link"); l.rel = i[0]; l.sizes = i[2]; l.href = MENU + i[1]; head.appendChild(l);
+  });
+  meta("property", "og:image", MENU + "/share.jpg");
+  meta("name", "twitter:image", MENU + "/share.jpg");
+  tag('script[type="application/ld+json"]', "script", { type: "application/ld+json" }).textContent = JSON.stringify({
+    "@context": "https://schema.org", "@type": "Restaurant", "@id": SITE + "/#restaurant", name: "AfriPot Cuisine", url: SITE + "/",
+    logo: MENU + "/icon-512.png", image: MENU + "/share.jpg", telephone: "+250795304581", email: "afripotcuisine@gmail.com",
+    description: "African restaurant in Kigali, Rwanda.", servesCuisine: ["African", "Rwandan"], openingHours: "Mo-Su 07:00-00:00",
+    address: { "@type": "PostalAddress", streetAddress: "19 KN 51 St, Nyarugenge", addressLocality: "Kigali", addressCountry: "RW" },
+    hasMenu: MENU + "/", acceptsReservations: SITE + "/reservation",
+  });
+  var last = "";
+  function page() {
+    var p = location.pathname.replace(/\/+$/, "") || "/", v = PAGES[p];
+    if (p === last) return;
+    last = p;
+    if (!v) { var c = head.querySelector('link[rel="canonical"]'); if (c) c.remove(); return; }
+    document.title = v[0];
+    tag('link[rel="canonical"]', "link", { rel: "canonical", href: SITE + p });
+    meta("name", "description", v[1]);
+    meta("property", "og:title", v[0]);
+    meta("property", "og:description", v[1]);
+    meta("property", "og:url", SITE + p);
+  }
+  page();
+  ["pushState", "replaceState"].forEach(function (k) {
+    var was = history[k];
+    history[k] = function () { var r = was.apply(this, arguments); setTimeout(page, 0); return r; };
+  });
+  addEventListener("popstate", function () { setTimeout(page, 0); });
+})();
 (function () {
   "use strict";
   if (window.__afripotNav || !window.HTMLDialogElement) return;
