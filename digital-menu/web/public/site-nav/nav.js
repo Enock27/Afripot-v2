@@ -190,6 +190,15 @@ nav a[aria-current]::after{content:"";width:7px;height:7px;margin-left:10px;bord
     timer = setTimeout(function () { dialog.close(); }, 240);
   }
 
+  // The logo goes to the new home page too, not to the old one inside the website's own code.
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest('a[href="/"]');
+    if (!a || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    location.assign("/");
+  }, true);
+
   // Takes over the header's button before the website's own code sees the click.
   document.addEventListener("click", function (e) {
     if (e.target.closest && e.target.closest(OPENER)) {
@@ -217,6 +226,8 @@ nav a[aria-current]::after{content:"";width:7px;height:7px;margin-left:10px;bord
     if (!a || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     var href = a.getAttribute("href");
     if (href[0] !== "/") return;
+    // The home page is its own page now, so it always loads fresh.
+    if (href === "/") return;
     e.preventDefault();
     if (here() !== href) history.pushState({}, "", href);
     window.scrollTo({ top: 0, behavior: "instant" });
