@@ -76,15 +76,6 @@
     ["/about", "About"],
     ["/contact", "Contact"],
   ];
-  // Each of these opens the digital menu on that page.
-  var DISHES = [
-    [FOOD + "#break-fast", "Breakfast"],
-    [FOOD + "#luwombo", "Luwombo"],
-    [FOOD + "#grills-bbq", "Grills | BBQ"],
-    [FOOD + "#pizza", "Pizza"],
-    [FOOD + "#burgers", "Burgers"],
-    [FOOD + "#drinks", "Drinks"],
-  ];
 
   var outside = document.createElement("style");
   outside.textContent =
@@ -100,7 +91,7 @@
   panel.attachShadow({ mode: "open" }).innerHTML = `<style>
 *{box-sizing:border-box;margin:0;padding:0}ul{list-style:none}a,button{color:inherit;font:inherit;text-decoration:none;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 :host{all:initial}
-dialog{--row:clamp(44px,6dvh,58px);--pad:24px;position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;border:0;background:none;color:#fff;
+dialog{--row:clamp(44px,6dvh,58px);--name:clamp(44px,7.2dvh,72px);--pad:24px;position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;border:0;background:none;color:#fff;
   font:400 clamp(17px,4.7vw,20px)/1.2 "DM Sans",system-ui,sans-serif;letter-spacing:-.02em;overflow:hidden;overscroll-behavior:contain;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
 dialog::backdrop{background:none}
 :focus-visible{outline:2px solid #fff;outline-offset:4px;border-radius:2px}
@@ -117,6 +108,8 @@ h2{font:700 22px/1 "AfriPot Wide","DM Sans",sans-serif;letter-spacing:-.01em}
 .two{flex:none;display:grid;grid-template-columns:1fr 1fr;column-gap:20px}
 li a,.lines a,.lines span{display:flex;align-items:center;min-height:var(--row);white-space:nowrap}
 li a:active,.lines a:active{color:#b7d63a}
+nav{flex:none;font-size:1.45em;letter-spacing:-.03em}
+nav a{min-height:var(--name)}
 nav a[aria-current]{color:#b7d63a}
 nav a[aria-current]::after{content:"";width:7px;height:7px;margin-left:10px;border-radius:50%;background:currentColor}
 .mid{margin-top:auto;align-items:center}
@@ -125,18 +118,18 @@ nav a[aria-current]::after{content:"";width:7px;height:7px;margin-left:10px;bord
 .photo img{display:block;width:100%;height:100%;object-fit:cover}
 .end{align-items:end}
 @media (max-width:359px){dialog{--pad:18px;font-size:16px}}
-@media (max-width:699px) and (max-height:610px){dialog{--row:40px}.sheet{gap:10px;padding-top:8px;padding-bottom:8px}}
+@media (max-width:699px) and (max-height:610px){dialog{--row:40px;--name:40px}.sheet{gap:10px;padding-top:8px;padding-bottom:8px}}
 @media (min-width:700px){
   dialog{--pad:44px;--row:clamp(44px,5.4dvh,68px);font-size:clamp(19px,2.1dvh,24px)}
   .sheet{width:max(540px,46vw)}
   .two{column-gap:28px}}
 /* Computers: smaller rows, because a mouse needs less room than a finger. */
 @media (min-width:1000px) and (min-height:521px){
-  dialog{--row:clamp(34px,5.6dvh,72px);--pad:clamp(40px,4.2vw,84px);font-size:clamp(17px,min(1.5vw,2.7dvh),30px)}
-  .sheet{gap:clamp(14px,4dvh,56px);padding-top:clamp(18px,4dvh,44px);padding-bottom:clamp(18px,4.4dvh,52px)}
+  dialog{--row:clamp(34px,5.2dvh,68px);--name:clamp(36px,6.8dvh,92px);--pad:clamp(40px,4.2vw,84px);font-size:clamp(17px,min(1.5vw,2.7dvh),30px)}
+  .sheet{gap:clamp(12px,3.4dvh,56px);padding-top:clamp(18px,4dvh,44px);padding-bottom:clamp(18px,4.4dvh,52px)}
   h2{font-size:clamp(21px,1.7vw,34px)}
   .close svg{transition:transform .3s cubic-bezier(.2,.8,.2,1)}
-  .photo{width:100%;max-height:25dvh}
+  .photo{width:100%;max-height:20dvh}
   .photo img{transition:transform .6s cubic-bezier(.2,.8,.2,1)}}
 @media (hover:hover){
   li a{width:fit-content}
@@ -144,11 +137,11 @@ nav a[aria-current]::after{content:"";width:7px;height:7px;margin-left:10px;bord
   .lines a:hover{text-decoration:none}
   .close:hover svg{transform:rotate(90deg)}
   .photo:hover img{transform:scale(1.04)}}
-@media (min-width:1000px) and (min-height:521px) and (max-height:599px){dialog{--row:31px}.photo{max-height:110px}}
+@media (min-width:1000px) and (min-height:521px) and (max-height:599px){dialog{--row:31px;--name:34px}.photo{max-height:110px}}
 /* A phone held sideways: everything in one row of columns, without the photo. */
 @media (max-height:520px){
-  dialog{--row:44px;--pad:max(24px,env(safe-area-inset-left));font-size:17px}
-  .sheet{width:100%;display:grid;grid-template-columns:2fr 1fr;grid-template-rows:auto auto auto;gap:0 20px;padding-top:8px;padding-bottom:8px;align-content:start}
+  dialog{--row:44px;--name:44px;--pad:max(24px,env(safe-area-inset-left));font-size:17px}
+  .sheet{width:100%;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto auto;gap:0 20px;padding-top:8px;padding-bottom:8px;align-content:start}
   .top{grid-column:1/-1}
   nav{grid-row:2/4}
   .mid,.end{display:block;margin:0}
@@ -156,7 +149,7 @@ nav a[aria-current]::after{content:"";width:7px;height:7px;margin-left:10px;bord
 @media (prefers-reduced-motion:reduce){*{transition-duration:.01s!important}}
 </style><dialog aria-label="Menu"><div class="veil"></div>
 <div class="sheet"><div class="top"><h2>Menu</h2><button class="close" aria-label="Close menu" autofocus><svg viewBox="0 0 38 38" aria-hidden="true"><path d="M14 13l10 12M24 13L14 25" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button></div>
-<nav class="two" aria-label="Website pages">` + list(PAGES) + list(DISHES) + `</nav>
+<nav aria-label="Website pages">` + list(PAGES) + `</nav>
 <div class="two mid"><div class="lines"><span class="open"></span><span class="until"></span><a href="https://www.google.com/maps/search/?api=1&query=AfriPot+Cuisine+Kigali" target="_blank" rel="noopener">Directions</a></div>
 <a class="photo" href="` + FOOD + `#luwombo"><img alt="Chicken luwombo, see it on the menu" width="840" height="550"></a></div>
 <div class="two end"><div class="lines"><a href="https://wa.me/250795304581" target="_blank" rel="noopener">WhatsApp</a><a href="tel:+250795304581">+250 795 304 581</a></div>
