@@ -133,6 +133,10 @@ u.onclick=()=>{if(busy)return;const home=()=>$(".logo").focus({preventScroll:tru
   let n=0;const wait=setInterval(()=>{if(scrollY>4&&n++<60)return;clearInterval(wait);u.classList.remove("on");home();
     $(".dish .pot").animate([{transform:"translateY(-150px) rotate(-12deg)"},{transform:"translateY(16px) scale(1.06,.9)",offset:.5},{transform:"translateY(-16px) scale(.98,1.03)",offset:.72},{transform:"none"}],{duration:700,easing:"ease-out"});pop(260);
     setTimeout(()=>{im.style.opacity="";busy=false;see()},500)},60)}}
+/* the menu button follows the visitor whenever the big one in the hero is out of sight */
+{const big=$(".say .call"),f=big.cloneNode(true),up=$(".up");f.className="call fl";up.before(f);
+new IntersectionObserver(([e])=>f.classList.toggle("on",!e.isIntersecting),{threshold:.6}).observe($(".mb",big));
+const by=()=>{f.classList.toggle("by",up.classList.contains("on"));f.classList.toggle("lift",up.classList.contains("lift")&&up.classList.contains("on"))};new MutationObserver(by).observe(up,{attributes:true,attributeFilter:["class"]});by()}
 drawBag();
 /* today's prices from the digital menu; without an answer the page keeps the ones above */
 fetch(location.hostname.startsWith("menu.")?"/api/menu":"/site-home/menu").then(r=>r.ok?r.json():Promise.reject()).then(d=>{const m=Object.fromEntries(d.items.map(i=>[i.id,i]));if(!m["p10-03"]&&d.items.length<50)return;

@@ -319,4 +319,40 @@ footer{padding-block:58px 24px}.ft{grid-template-columns:minmax(0,1fr);gap:34px}
 }
 @media (max-width:860px){footer{padding-bottom:96px}.up.on.lift{transform:none}.up{width:62px;height:62px;right:14px;bottom:14px}.up img{width:42px}.up span{font-size:16px}}
 @media (max-width:359px){.today .btn,.slip .bs button{padding:0 9px;font-size:13px}.today .btns{gap:8px}.today .btn{padding:0 15px;font-size:14.5px}.days{padding:10px 8px}.stt{padding:8px 7px;font-size:11.5px}.flap i{width:9.6px;font-size:10.5px}.cols{gap:10px;font-size:14.5px}.say .btn{padding:0 17px}}
+/* The menu first: a shaking button with the pot man pointing at it. In the hero, then beside the back to top button. */
+@media (min-width:861px){.say{top:calc(498*var(--u))}}
+.call{position:relative;display:flex;align-items:flex-end;width:fit-content;margin-top:calc(24*var(--u))}
+.mb{position:relative;display:block;border-radius:99px;-webkit-tap-highlight-color:transparent}
+.sh{display:flex;align-items:center;gap:calc(13*var(--u));min-height:calc(74*var(--u));padding:0 calc(30*var(--u)) 0 calc(26*var(--u));border-radius:99px;background:var(--orange);color:var(--ink);border:3px solid var(--ink);box-shadow:0 0 0 4px #fff,0 12px 22px rgba(0,0,0,.28);font-weight:850;font-stretch:118%;font-size:calc(23*var(--u));line-height:1;white-space:nowrap;animation:shiver 2.6s linear infinite}
+.bk{width:1.35em;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round;flex:none}
+.rt1{position:absolute;right:calc(100% + 9px);top:14%;height:72%;width:auto;fill:none;stroke:#fff;stroke-width:4;stroke-linecap:round;opacity:0;animation:rattle 2.6s linear infinite}
+@keyframes shiver{0%,58%,100%{transform:none}61%,69%,77%,85%,93%{transform:translateX(-5px) rotate(-2.6deg)}65%,73%,81%,89%{transform:translateX(5px) rotate(2.6deg)}97%{transform:rotate(-1deg)}}
+@keyframes rattle{0%,60%,96%,100%{opacity:0}63%,71%,79%,87%{opacity:1;transform:none}67%,75%,83%,91%{opacity:1;transform:translateX(-4px)}}
+.potm{flex:none;overflow:visible;stroke-linecap:round;stroke-linejoin:round}
+.potm :is(.o,.w){stroke:var(--ink);stroke-width:5.5}.potm .o{fill:var(--orange)}.potm .w{fill:#fff}.potm .k{fill:var(--ink)}
+.potm :is(.ln,.zz,.hi,.to,.fi,.fw,.fo,.st1){fill:none}.potm .ln{stroke:var(--ink);stroke-width:10}.potm .zz{stroke:#fff;stroke-width:5}.potm .hi{stroke:#fff;stroke-width:5}.potm .to{stroke:var(--orange);stroke-width:5}
+.potm .fi{stroke:var(--ink);stroke-width:20}.potm .fw{stroke:#fff;stroke-width:9.5}.potm .t.fi{stroke-width:17}.potm .t.fw{stroke-width:6.5}.potm .fo{stroke:var(--ink);stroke-width:3.5}
+.potm .st1{stroke:#fff;stroke-width:6}
+.potm .ul *{fill:#fff;stroke:#fff;stroke-width:20}.potm .ul .fi{stroke-width:34}.potm .ul .ln{stroke-width:24}
+.potm g{transform-box:view-box}.pb{transform-origin:112px 210px;animation:lean 2.6s ease-in-out infinite}.pa{transform-origin:46px 136px;animation:jab 2.6s ease-in-out infinite}.pd{transform-origin:166px 79px;animation:lid 2.6s linear infinite}.eye{transform-origin:106px 121px;animation:wink 4.4s linear infinite}.ps{transform-origin:112px 26px;animation:puff 2.6s ease-out infinite}
+@keyframes lean{0%,52%,100%{transform:none}60%,92%{transform:rotate(-5deg)}76%{transform:rotate(-3deg)}}
+@keyframes jab{0%,52%,100%{transform:none}60%,76%,92%{transform:translateX(-11px) rotate(3deg)}68%,84%{transform:translateX(3px)}}
+@keyframes lid{0%,58%,98%,100%{transform:none}64%,76%,88%{transform:translateY(-9px) rotate(9deg)}70%,82%,94%{transform:translateY(-1px)}}
+@keyframes wink{0%,44%,50%,100%{transform:none}47%{transform:scaleY(.08)}}
+@keyframes puff{0%,58%,100%{opacity:0;transform:translateY(8px)}70%{opacity:1;transform:none}90%{opacity:0;transform:translateY(-14px)}}
+.mb:hover .sh,.mb:focus-visible .sh{animation:none;background:#fff}.mb:active .sh{transform:scale(.95)}
+.mb:focus-visible{outline-offset:8px;border-radius:99px}
+.say .potm{position:absolute;left:calc(100% + 22*var(--u));top:calc(-36*var(--u));width:calc(188*var(--u))}
+/* the small one that stays on the screen */
+.call.fl{position:fixed;right:20px;bottom:20px;z-index:14;margin:0;gap:14px;visibility:hidden;opacity:0;transform:translateY(130%);transition:transform .5s cubic-bezier(.3,1.4,.5,1),opacity .2s,visibility .5s}
+.call.fl.on{visibility:visible;opacity:1;transform:none}
+.fl .sh{min-height:62px;padding:0 24px 0 21px;gap:11px;font-size:18.5px}.fl :is(.sh,.rt1,.pb,.pa,.pd,.ps){animation-duration:4.2s}
+.fl .potm{width:112px;margin:0 0 -2px}.fl .rt1{stroke:var(--ink)}
+@media (min-width:861px){.call.fl.by{right:112px}.call.fl.on.lift{transform:translateY(-62px)}.fl.on~.up span{top:auto;right:0;bottom:calc(100% + 12px);transform-origin:100% 100%;transform:rotate(-4deg) scale(.4)}.fl.on~.up:is(.say2,:focus-visible,:hover) span{transform:rotate(-4deg)}}
+@media (max-width:860px){
+.call{margin-top:30px;gap:12px;width:auto}.sh{min-height:62px;padding:0 19px 0 16px;gap:10px;font-size:17.5px}
+.say .potm{position:static;flex:1 1 0;width:0;min-width:0;max-width:140px;margin:-12px 0 -17px}.say .call+.row{margin-top:18px}
+.call.fl{right:auto;left:16px;bottom:17px;gap:9px}.fl .sh{min-height:54px;font-size:15.5px;padding:0 15px 0 13px;gap:8px}.fl .potm{width:min(80px,22vw)}.fl.on~.up span{display:none}}
+@media (max-width:384px){.say .row .btn{padding:0 16px}.call.fl{left:12px;gap:8px}.fl .sh{font-size:14.5px;padding:0 13px 0 12px;gap:7px}.fl .potm{width:64px}}
+@media (max-width:359px){.say .call{gap:8px}.say .sh{font-size:15.5px;padding:0 15px 0 13px;gap:8px}.fl .potm{display:none}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01s!important;scroll-behavior:auto!important}}
