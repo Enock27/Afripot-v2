@@ -6,6 +6,10 @@ if(location.hostname.endsWith("afripotcuisine.kitchen")&&!location.hostname.star
 const pm=$(".pm");$(".burger").onclick=()=>pm.showModal();pm.onclick=e=>{if(e.target.closest("a,.x"))pm.close()};
 let tt;const say=t=>{const b=$(".toast");b.textContent=t;b.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>b.classList.remove("on"),1900)};
 $(".ft form").onsubmit=e=>{e.preventDefault();const i=$("input",e.target),v=i.value.trim();if(!v){i.focus();return say("Write your question first")}open("https://wa.me/250795304581?text="+encodeURIComponent("Hello AfriPot, "+v),"_blank","noopener")};
+// the scooter drives off first, then the order page opens
+const ride=(b,to)=>{b.classList.add("go");setTimeout(()=>location.href=to,matchMedia("(prefers-reduced-motion:reduce)").matches?0:360)};
+document.addEventListener("click",e=>{const b=e.target.closest("a.ob");if(!b||e.defaultPrevented||e.ctrlKey||e.metaKey||e.shiftKey||e.button)return;e.preventDefault();ride(b,b.href)});
+addEventListener("pageshow",()=>document.querySelectorAll(".ob.go").forEach(b=>b.classList.remove("go")));
 /* gallery */
 const lb=$(".lb");if(lb){const all=$$(".ti"),on=()=>all.filter(t=>!t.hidden);let at=0;
   const show=n=>{const l=on();at=(n+l.length)%l.length;const s=$("img",l[at]),i=$("img",lb);i.src=s.src;i.alt=s.alt;$("figcaption",lb).textContent=$("span",l[at]).textContent};

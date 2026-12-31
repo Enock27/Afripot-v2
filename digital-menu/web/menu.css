@@ -79,8 +79,25 @@ svg:has(> use[href^="#i-"]) { width: 24px; height: 24px; flex: none; fill: none;
   .cover:hover .front, .cover:focus-visible .front { transform: perspective(1500px) rotateY(-20deg); }
 }
 .acts { order: 3; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; width: min(100%, 620px); }
-.online { flex: 1 0 180px; display: grid; place-items: center; min-height: 60px; padding: 0 26px; border-radius: 30px; background: var(--ink); color: #fff; font-weight: 750; font-size: 17px; text-decoration: none; transition: transform .16s var(--ease-out); }
-.online:active { transform: scale(.985); }
+/* Online order: the pot man rides his scooter through the button; on a tap he drives off to the order page */
+.ob{--rg:rgba(255,255,255,.75);--sb:#fff;--st:var(--orange);--sk:var(--ink);--sw:#fff;position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:max(48px,calc(54*1px));padding:0 calc(26*1px) 0 calc(20*1px);border-radius:99px;background:var(--ink);color:#fff;font-weight:800;font-stretch:118%;font-size:max(15px,calc(17*1px));line-height:1;white-space:nowrap;-webkit-tap-highlight-color:transparent;transition:background .16s,color .16s,transform .16s;animation:ring 5s ease-out infinite}
+.ob.o{--rg:rgba(241,90,41,.8);--sw:var(--ink);--st:#fff;background:var(--orange);color:var(--ink)}
+.sc{width:3em;height:auto;flex:none;overflow:visible;fill:none;stroke:var(--sk);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;animation:ride 5s infinite}
+.sc .s1{stroke:var(--sb);stroke-width:4.500}.sc .s2{fill:var(--sb)}.sc .s3{fill:var(--st)}.sc .s4{stroke-width:4}.sc .sl{stroke:currentColor;opacity:0;animation:wind 5s linear infinite}
+.sc .wh{transform-box:view-box;transform-origin:20px 53px;animation:roll 5s infinite}.sc .w2{transform-origin:66px 53px}.sc .wh circle{fill:var(--sw)}.ob.o .wh path{stroke:#fff}.ob.o .s1{stroke:var(--ink)}
+.ob span{animation:gust 5s infinite}
+@keyframes ride{0%,8%,16%,24%,32%,40%,48%,56%{transform:none}4%,12%,20%,28%,36%,44%,52%{transform:translateY(-1.500px)}62%{transform:translateX(-5px)}67%{transform:translateX(-3px) rotate(-14deg)}78%{transform:translateX(var(--out,290px)) rotate(-3deg);animation-timing-function:step-end}78.100%{transform:translateX(var(--in,-90px))}92%{transform:translateX(5px) rotate(5deg)}96%,100%{transform:none}}
+@keyframes wind{0%,64%,95%,100%{opacity:0}68%,90%{opacity:1}}
+@keyframes roll{0%,60%{transform:none}94%,100%{transform:rotate(1440deg)}}
+@keyframes gust{0%,68%,86%,100%{transform:none}74%{transform:translateX(5px) skewX(-10deg)}80%{transform:translateX(-2px) skewX(4deg)}}
+@keyframes ring{0%,90%{box-shadow:0 0 0 0 var(--rg)}100%{box-shadow:0 0 0 13px transparent}}
+@media (hover:hover){.ob:hover{background:#fff;color:var(--ink);--sw:var(--ink);--st:var(--orange);transform:translateY(-2px)}.ob:not(.o):hover .s1{stroke:var(--ink)}.ob:hover .sc{animation:wheelie .5s ease-in-out infinite alternate}.ob:hover .wh{animation:spin .5s linear infinite}.ob:hover .sl{animation:none;opacity:1}}
+@keyframes wheelie{from{transform:rotate(-4deg)}to{transform:rotate(-15deg) translateY(-1px)}}
+.ob:active,.ob.go{transform:scale(.96)}.ob.go .sc{animation:off .42s cubic-bezier(.5,0,.9,.6) forwards}.ob.go .wh{animation:spin .2s linear infinite}.ob.go .sl{animation:none;opacity:1}
+@keyframes off{25%{transform:translateX(-7px) rotate(-16deg)}100%{transform:translateX(var(--out,300px)) rotate(-6deg)}}
+@keyframes spin{to{transform:rotate(1turn)}}
+.online{--in:-190px;--out:380px;flex:1 0 180px;min-height:60px;font-size:17px;text-decoration:none}
+@media (prefers-reduced-motion:reduce){.ob,.ob *{animation:none!important}}
 .find { display: flex; align-items: center; gap: 12px; flex: 1 1 260px; height: 60px; padding: 0 24px; border-radius: 30px; text-align: left; font-weight: 700; font-size: 17px; transition: transform .16s var(--ease-out); }
 .find svg { color: var(--cost); stroke-width: 2.8; }
 .find:active { transform: scale(.985); }

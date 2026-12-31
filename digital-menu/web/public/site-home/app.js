@@ -21,6 +21,10 @@ let ac,snd=false;const pop=(f=420)=>{if(!snd)return;ac??=new AudioContext;const 
 $(".wv").style.opacity=.25;$(".snd").onclick=e=>{snd=!snd;e.currentTarget.setAttribute("aria-pressed",snd);$(".wv").style.opacity=snd?1:.25;pop(520)};
 
 /* order */
+// the scooter drives off first, then the order page opens
+const ride=(b,to)=>{b.classList.add("go");setTimeout(()=>location.href=to,matchMedia("(prefers-reduced-motion:reduce)").matches?0:360)};
+document.addEventListener("click",e=>{const b=e.target.closest("a.ob");if(!b||e.defaultPrevented||e.ctrlKey||e.metaKey||e.shiftKey||e.button)return;e.preventDefault();ride(b,b.href)});
+addEventListener("pageshow",()=>document.querySelectorAll(".ob.go").forEach(b=>b.classList.remove("go")));
 let bag=[];try{bag=JSON.parse(localStorage.getItem("afripot-order"))||[]}catch{}
 const box=$(".bag"),toast=$(".toast");let tt;
 const say=t=>{toast.textContent=t;toast.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>toast.classList.remove("on"),1900)};
@@ -41,7 +45,7 @@ $(".on",box).onclick=async e=>{if(e.ctrlKey||e.metaKey)return;e.preventDefault()
 function add(x){const o=bag.find(b=>b.n===x.n&&(b.s||"")===(x.s||"")&&b.p===x.p);o?o.q++:bag.push({id:x.id,w:x.w,n:x.n,p:x.p,i:x.i,s:x.s,q:1});drawBag();pop(600);say(x.n+" added");if(!calm)$("#n").animate([{transform:"scale(1)"},{transform:"scale(1.7)"},{transform:"scale(1)"}],320)}
 box.onclick=e=>{const b=e.target.closest("button");if(e.target===box||b?.matches(".x"))return box.close();if(!b)return;
   if(b.dataset.a)bag[b.dataset.a].q++;if(b.dataset.d&&!--bag[b.dataset.d].q)bag.splice(b.dataset.d,1);drawBag();pop()};
-$$("[data-bag]").forEach(b=>b.onclick=()=>{if(!bag.length&&b.matches(".btn"))return location.href=OR+"#/menu";drawBag();box.showModal();pop()});
+$$("[data-bag]").forEach(b=>b.onclick=()=>{if(!bag.length&&b.matches(".ob"))return ride(b,OR+"#/menu");drawBag();box.showModal();pop()});
 const pm=$(".pm");$(".burger").onclick=()=>pm.showModal();pm.onclick=e=>{if(e.target.closest("a,.x"))pm.close()};
 
 /* tapes */
@@ -107,15 +111,17 @@ const at=e=>[e.offsetX,e.offsetY],end=()=>{done=1;c.style.opacity=0;c.style.poin
 c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);last=at(e);go(e)};const go=e=>{if(!last)return;const a=at(e);x.globalCompositeOperation="destination-out";x.lineWidth=c.offsetWidth*.13;x.lineCap="round";x.strokeStyle="#000";x.beginPath();x.moveTo(...last);x.lineTo(a[0]+.1,a[1]);x.stroke();x.globalCompositeOperation="source-over";last=a};c.onpointermove=go;
 c.onpointerup=c.onpointercancel=()=>{last=null;const q=x.getImageData(0,0,c.width,c.height).data;let n=0,t=0;for(let i=3;i<q.length;i+=4*97){t++;q[i]<60&&n++}if(n/t>.3)end()};c.tabIndex=0;c.setAttribute("role","button");c.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();end()}}}
 
-/* your table */
-{const O=[["Luwombo",10000,"luwombo"],["Buffet",12000,"the buffet"],["Tilapia",15000,"grilled tilapia"]],R=[[35000,"AfriPot rice","rice",20],[40000,"Meat platter","mixed",38],[50000,"Igisafuriya","#po",60],[300000,"Whole goat","#ppl2",94]],ch=$(".calc .chips"),rg=$("#ppl"),road=$(".road");let o=1;
-const pic=i=>i[0]==="#"?`<svg class="pi" viewBox="0 0 24 24"><use href="${i}"/></svg>`:`<img src="/site-home/img/${i}.webp" alt="">`;const drawO=()=>ch.innerHTML=O.map((x,i)=>`<button class="chip" data-i="${i}">${x[0]} ${rwf(x[1])}</button>`).join("");const drawR=()=>{road.innerHTML="<i></i>"+R.map(r=>`<div style="left:${r[3]}%"><b>${pic(r[2])}</b><span>${r[1]} ${r[0]/1000}k</span></div>`).join("");};drawO();drawR();
-redo.push(m=>{[["p10-03",O[0],1],["t889",O[1],1],["p05-03",O[2],1],["p09-09",R[0],0],["t940",R[1],0],["t394",R[2],0],["t916",R[3],0]].forEach(([i,r,k])=>{if(m[i]?.price)r[k]=m[i].price});drawO();drawR();f()});
-const f=()=>{const n=+rg.value,t=n*O[o][1],P=[[0,0],...R.map(r=>[r[0],r[3]]),[450000,100]];rg.style.setProperty("--v",(n-1)/29*100+"%");$("#pn").textContent=n;$$("button",ch).forEach((b,i)=>b.setAttribute("aria-pressed",i===o));
-  const can=R.filter(r=>r[0]<=t),nx=R.find(r=>r[0]>t),nm=["an AfriPot rice","a mixed meat platter","an igisafuriya","a whole stuffed goat"];$(".calc output").innerHTML=`That's <span class="fat">${rwf(t)}</span> RWF for ${n} ${n===1?"person":"people"}. ${can.length?`You could also share ${nm[R.indexOf(can.at(-1))]}.`:"A calm little table."}`;
-  const j=P.findIndex(p=>p[0]>=t),a=P[Math.max(j-1,0)],b=P[Math.max(j,1)];$("i",road).style.width=Math.min(100,a[1]+(t-a[0])/(b[0]-a[0])*(b[1]-a[1]))+"%";$$("div",road).forEach((d,i)=>d.classList.toggle("on",R[i][0]<=t));
+/* your table: how many, what, and the price for everybody */
+{const O=[["Luwombo",10000,"luwombo","pot"],["Buffet",12000,"the buffet","buffet"],["Tilapia",15000,"grilled tilapia","fish"]],bx=$(".eat"),st=$(".stp");let o=1,n=4;
+const draw=()=>{bx.innerHTML=O.map((x,i)=>`<button data-i="${i}"><img src="/site-home/img/${x[3]}.webp" alt=""><strong>${x[0]}</strong><small>${rwf(x[1])} each</small></button>`).join("");f()};
+const f=()=>{const t=n*O[o][1];$("#pn").textContent=n;$$("button",bx).forEach((b,i)=>b.setAttribute("aria-pressed",i===o));$("[data-n='-1']",st).disabled=n<2;$("[data-n='1']",st).disabled=n>49;
+  $(".sum .fat").textContent=rwf(t)+" RWF";$(".sum small").textContent=n===1?"for 1 person":`for ${n} people`;
   $("#tw").href=WA+encodeURIComponent(`Hello AfriPot, we are ${n} ${n===1?"person":"people"} and we would like ${O[o][2]}. About ${rwf(t)} RWF. When can we come?`)};
-rg.oninput=()=>{f();pop(300+rg.value*14)};ch.onclick=e=>{const b=e.target.closest("button");if(b){o=+b.dataset.i;f();pop()}};f()}
+const step=d=>{const w=n;n=Math.min(50,Math.max(1,n+d));if(n===w)return;f();pop(300+n*9);if(!calm)$("#pn").animate([{transform:`translateY(${d*9}px) scale(.8)`},{transform:"none"}],{duration:200,easing:"cubic-bezier(.3,1.7,.5,1)"})};
+// holding the button counts on by itself
+let h;const stop=()=>clearTimeout(h);st.onpointerdown=e=>{const b=e.target.closest("button");if(!b||e.button)return;const d=+b.dataset.n;step(d);const go=()=>{step(d);h=setTimeout(go,110)};h=setTimeout(go,480)};["pointerup","pointercancel","blur"].forEach(x=>addEventListener(x,stop));st.oncontextmenu=e=>e.preventDefault();st.onclick=e=>{const b=e.target.closest("button");if(b&&!e.detail)step(+b.dataset.n)};
+bx.onclick=e=>{const b=e.target.closest("button");if(!b)return;o=+b.dataset.i;f();pop();if(!calm)$("img",b).animate([{transform:"none"},{transform:"scale(1.16) rotate(-6deg)"},{transform:"none"}],{duration:380,easing:"ease-out"})};
+redo.push(m=>{["p10-03","t889","p05-03"].forEach((i,k)=>{if(m[i]?.price)O[k][1]=m[i].price});draw()});draw()}
 
 /* stickers */
 $$(".stk").forEach(s=>{let a,b,x=0,y=0;const r=s.style.transform;s.onpointerdown=e=>{e.preventDefault();s.setPointerCapture(e.pointerId);a=e.clientX-x;b=e.clientY-y;s.style.zIndex=9;pop(340)};s.onpointermove=e=>{if(a===undefined)return;x=e.clientX-a;y=e.clientY-b;s.style.transform=`translate(${x}px,${y}px) ${r}`};s.onpointerup=s.onpointercancel=()=>{a=undefined;s.style.zIndex=""}});

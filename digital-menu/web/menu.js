@@ -440,3 +440,8 @@ if (body.dataset.view === 'home' && !calm()) gsap.from('.booklet', { y: 70, opac
 (window.requestIdleCallback || setTimeout)(() => layout.pages.filter((p) => p.has).forEach((p) => load(p.n).catch(() => {})));
 setInterval(refresh, 60_000);
 document.addEventListener('visibilitychange', refresh);
+
+// the scooter drives off first, then the order page opens
+const ride=(b,to)=>{b.classList.add("go");setTimeout(()=>location.href=to,matchMedia("(prefers-reduced-motion:reduce)").matches?0:360)};
+document.addEventListener("click",e=>{const b=e.target.closest("a.ob");if(!b||e.defaultPrevented||e.ctrlKey||e.metaKey||e.shiftKey||e.button)return;e.preventDefault();ride(b,b.href)});
+addEventListener("pageshow",()=>document.querySelectorAll(".ob.go").forEach(b=>b.classList.remove("go")));
