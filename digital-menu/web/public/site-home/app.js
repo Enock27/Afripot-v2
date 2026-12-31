@@ -48,7 +48,7 @@ let cur;function setMood(k,first){const d=D[k];cur=k;$$("button",mc).forEach(b=>
   $(".card h3").textContent=d.n;$(".card p").textContent=d.d;$(".show .price").textContent=rwf(d.p);$(".card .foot a").href=M+d.c;
   d.m.forEach((v,i)=>{const q=$$(`.meter[data-k="${i}"] svg`);q.forEach((s,j)=>s.classList.toggle("on",j<v));q[0].parentNode.setAttribute("aria-label",v+" out of 5")});
   im.src=`/site-home/img/${d.i}.webp`;im.alt=d.n;if(!first){pop(380);if(!calm){im.animate([{transform:"translateY(-60px) rotate(-9deg) scale(.7)",opacity:0},{transform:"translateY(8px) rotate(2deg) scale(1.04)",opacity:1,offset:.65},{transform:"none"}],{duration:460,easing:"cubic-bezier(.2,.8,.3,1)"});$(".show .tag").animate([{transform:"rotate(-30deg) scale(.4)"},{transform:"rotate(8deg) scale(1)"}],{duration:420,easing:"cubic-bezier(.3,1.7,.5,1)"})}}}
-const drawMood=()=>mc.innerHTML=mood.filter(x=>D[x[1]]).map(([t,k])=>`<button class="chip" data-k="${k}">${use("sp","sp")}${t}</button>`).join("");drawMood();redo.push(()=>{if(!D[cur])cur=Object.keys(D)[0];drawMood();setMood(cur,1)});mc.onclick=e=>{const b=e.target.closest("button");b&&setMood(b.dataset.k)};setMood("pot",1);
+const drawMood=()=>mc.innerHTML=mood.filter(x=>D[x[1]]).map(([t,k])=>`<button class="chip" data-k="${k}">${use(k==="pot"?"sp":"m-"+k,"sp")}${t}</button>`).join("");drawMood();redo.push(()=>{if(!D[cur])cur=Object.keys(D)[0];drawMood();setMood(cur,1)});mc.onclick=e=>{const b=e.target.closest("button");b&&setMood(b.dataset.k)};setMood("pot",1);
 $(".card .btn").onclick=()=>add(D[cur]);
 
 /* favourites */
