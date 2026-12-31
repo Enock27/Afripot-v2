@@ -39,11 +39,11 @@ h2,.big{font-weight:850;font-stretch:125%;text-transform:uppercase;font-size:cal
 /* 2 hero */
 .hero{position:relative;background:var(--green);color:#fff;height:calc(956*var(--u));--p:var(--pw);--po:.17;z-index:1}
 .bar{display:flex;align-items:center;padding-block:calc(14*var(--u));height:calc(94*var(--u))}
-.logo{--d:calc(108*var(--u));display:flex;align-items:center;gap:calc(var(--d)*.11);flex:none}
+.logo{--d:calc(84*var(--u));display:flex;align-items:center;gap:calc(var(--d)*.11);flex:none}
 .logo .em{flex:none;width:var(--d);height:var(--d);border-radius:50%;background:#fff;display:grid;place-items:center;position:relative;transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
 .logo .em::after{content:"";position:absolute;inset:5%;border-radius:50%;border:calc(var(--d)*.032) solid var(--green)}
-.logo .em img{width:63%;height:auto;transform:translate(-1%,1%)}.logo .nm{width:calc(var(--d)*.98);height:auto}
-.bar .logo{align-self:flex-start;margin-top:calc(-6*var(--u))}@media (min-width:861px){.bar .nm{margin-top:calc(-24*var(--u))}}
+.logo .em img{width:63%;height:auto;transform:translate(-1%,1%)}.logo .nm{width:calc(var(--d)*1.14);height:auto}
+.bar .logo{align-self:flex-start;margin-top:calc(-4*var(--u))}@media (min-width:861px){.bar .nm{margin-top:calc(-6*var(--u))}}
 @media (hover:hover){a.logo:hover .em{transform:scale(1.06)}}
 .bar nav{display:flex;gap:calc(39*var(--u));margin-left:calc(44*var(--u));font-weight:650;font-size:calc(15.5*var(--u))}
 .bar nav a{padding:10px 0;background:linear-gradient(currentColor,currentColor) 0 78%/0 2px no-repeat;transition:background-size .25s}.bar nav a:hover{background-size:100% 2px}
@@ -294,7 +294,7 @@ h2,.big{font-size:min(var(--h,9vw),84px);line-height:.94;white-space:nowrap}.lin
 .head{display:block}.head p,.build .head p{width:auto;margin-top:16px}.head .chips{margin-top:20px}
 .btn{min-height:50px;font-size:16px;padding:0 22px}.chip,.line .chip,.calc .chip{min-height:46px;font-size:15.5px;padding:0 16px}
 .top{font-size:13.5px;gap:8px;flex-wrap:wrap}
-.bar{height:76px;padding-block:8px}.bar nav,.tools .btn,.snd{display:none}.logo{--d:68px}.bar .logo{align-self:center;margin-top:0}.logo .nm{width:78px}.burger{display:grid}
+.bar{height:76px;padding-block:8px}.bar nav,.tools .btn,.snd{display:none}.logo{--d:58px}.bar .logo{align-self:center;margin-top:0}.logo .nm{width:74px}.burger{display:grid}
 .hero{height:auto;padding-bottom:96px}
 .word,.cui,.say,.dish{position:relative;left:auto;top:auto;transform:none}.go{display:none}.word+.cui{margin-top:14px}
 .word{width:calc(100% - 28px);margin:20px auto 0}.cui{width:46%;margin:12px auto 0}
