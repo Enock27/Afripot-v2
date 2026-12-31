@@ -60,34 +60,42 @@ const PART={"1/2 bottle":"Half bottle","1/4 bottle":"Quarter bottle","1/8 bottle
 const unit=(i,k)=>live.k[i.cat]?.layout!=="table"?"":PART[i.measure]||(k?i.cat==="wine-glasses"?"":"Bottle":i.price2==null?"":/glass/i.test(i.measure)?"1 glass":/shot/i.test(i.measure)?"1 shot":"");
 const kinds=t=>T[t][1].map(x=>Array.isArray(x)?[x[0],x.slice(1)]:[live.k[x]?.name,[x]]).filter(([n,c])=>n&&live.items.some(i=>c.includes(i.cat)));
 const rows=a=>{ql.innerHTML=a.map(i=>`<li><div><strong>${esc(i.name)}</strong>${i.desc?`<small>${esc(i.desc)}</small>`:""}</div><div class="pr">${[i.price,i.price2].map((p,k)=>p==null?"":i.out?`<span>${rwf(p)} RWF</span>`:`<span>${unit(i,k)}<button data-id="${esc(i.id)}" data-w="${k}" aria-label="Add ${esc(i.name)} ${unit(i,k)}, ${rwf(p)} RWF"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v12M2 8h12"/></svg>${rwf(p)}</button></span>`).join("")||"<span>Ask us</span>"}${i.out?"<em>Sold out today</em>":""}</div></li>`).join("");ql.scrollTop=0};
-const goB=()=>{const n=bag.reduce((a,b)=>a+b.q,0),b=$(".so",qk);b.hidden=!n;b.textContent=`See my order: ${rwf(bag.reduce((a,b)=>a+b.q*b.p,0))} RWF`};
+let table,tableB;
+const goB=()=>{if(table){const b=$(".so",qk);b.hidden=false;return b.textContent=tableB()}const n=bag.reduce((a,b)=>a+b.q,0),b=$(".so",qk);b.hidden=!n;b.textContent=`See my order: ${rwf(bag.reduce((a,b)=>a+b.q*b.p,0))} RWF`};
 let ks=[],tile="",find;
 const show=n=>{$$("button",$(".cs",qk)).forEach((b,i)=>b.setAttribute("aria-pressed",i===n));$(".no",qk).textContent="";rows(live.items.filter(i=>ks[n][1].includes(i.cat)))};
 const start=()=>{$(".t",qk).textContent=tile===""?"Find a dish":T[tile][0];ks=tile===""?T.map((t,i)=>[t[0],kinds(i).flatMap(k=>k[1])]):kinds(tile);$(".cs",qk).innerHTML=ks.length>1?ks.map(k=>`<button class="chip">${esc(k[0])}</button>`).join(""):"";$(".cs",qk).scrollLeft=0;if(ks[0])show(0)};
-async function openQ(e){e.preventDefault();const a=e.currentTarget;tile=a.dataset.i===""?"":+a.dataset.i;if(!await Promise.race([menuP,new Promise(r=>setTimeout(r,6000))]))return location.href=a.href;qi.value="";start();goB();qk.showModal();if(tile===""&&matchMedia("(hover:hover)").matches||tile==="")qi.focus();else $(".x",qk).focus({focusVisible:false});pop(380)}
+async function openQ(e){e.preventDefault();const a=e.currentTarget;tile=a.dataset.i===""?"":+a.dataset.i;if(!await Promise.race([menuP,new Promise(r=>setTimeout(r,6000))])){table=null;return location.href=a.href}qi.value="";start();if(table)$(".t",qk).textContent="Add to your table";goB();qk.showModal();if(tile===""&&matchMedia("(hover:hover)").matches||tile==="")qi.focus();else $(".x",qk).focus({focusVisible:false});pop(380)}
 $$("a.fnd,.tl").forEach(a=>a.onclick=openQ);
 $(".cs",qk).onclick=e=>{const b=e.target.closest("button");if(!b)return;qi.value="";show($$("button",$(".cs",qk)).indexOf(b));b.scrollIntoView({inline:"center",block:"nearest",behavior:calm?"auto":"smooth"});pop()};
 qi.oninput=async()=>{find??=import("/site-home/find.js").then(f=>{const x=f.index({cats:live.cats,items:live.items});return q=>f.search(x,q)});const f=await find,q=qi.value.trim();if(!q)return start();const a=f(q).slice(0,50).map(x=>x.it);$$("button",$(".cs",qk)).forEach(b=>b.setAttribute("aria-pressed",false));rows(a);$(".no",qk).textContent=a.length?`${a.length===50?"50 or more":a.length} found`:`We have nothing called “${q}”. Try a shorter word.`};
 qi.onkeydown=e=>{if(e.key==="Enter")qi.blur()};
-ql.onclick=e=>{const b=e.target.closest("button");if(!b)return;const i=live.items.find(i=>i.id===b.dataset.id),k=+b.dataset.w;add({id:i.id,w:k,n:i.name,p:k?i.price2:i.price,i:Object.keys(IDS).find(x=>IDS[x]===i.id)||"",s:unit(i,k)});goB();b.classList.add("ok");const t=rwf(k?i.price2:i.price);b.lastChild.textContent="Added";clearTimeout(b.t);b.t=setTimeout(()=>{b.classList.remove("ok");b.lastChild.textContent=t},1100)};
-$(".so",qk).onclick=()=>{qk.close();drawBag();box.showModal()};
+ql.onclick=e=>{const b=e.target.closest("button");if(!b)return;const i=live.items.find(i=>i.id===b.dataset.id),k=+b.dataset.w;(table||add)({id:i.id,w:k,n:i.name,p:k?i.price2:i.price,i:Object.keys(IDS).find(x=>IDS[x]===i.id)||"",s:unit(i,k)});goB();b.classList.add("ok");const t=rwf(k?i.price2:i.price);b.lastChild.textContent="Added";clearTimeout(b.t);b.t=setTimeout(()=>{b.classList.remove("ok");b.lastChild.textContent=t},1100)};
+$(".so",qk).onclick=()=>{const t=table;qk.close();if(t)return;drawBag();box.showModal()};qk.addEventListener("close",()=>table=null);
 qk.onclick=e=>{if(e.target.closest(".x")||e.target===qk&&e.clientX<qk.getBoundingClientRect().left)qk.close()};
 
 /* open or closed, in Kigali time */
 const tick=()=>{const op=kigali().s>=25200;$("#line1").textContent=op?"Open today until midnight.":"We open at 7:00 am.";$("#now").textContent=op?"Open now, until midnight":"Opens at 7:00 am";$("#now").classList.toggle("on",op)};
 tick();setInterval(tick,30000);
 
-/* your table: how many, what, and the price for everybody */
-{const O=[["Luwombo",10000,"luwombo","pot"],["Buffet",12000,"the buffet","buffet"],["Tilapia",15000,"grilled tilapia","fish"]],bx=$(".eat"),st=$(".stp");let o=1,n=4;
-const draw=()=>{bx.innerHTML=O.map((x,i)=>`<button data-i="${i}"><img src="/site-home/img/${x[3]}.webp" alt=""><strong>${x[0]}</strong><small>${rwf(x[1])} each</small></button>`).join("");f()};
-const f=()=>{const t=n*O[o][1];$("#pn").textContent=n;$$("button",bx).forEach((b,i)=>b.setAttribute("aria-pressed",i===o));$("[data-n='-1']",st).disabled=n<2;$("[data-n='1']",st).disabled=n>49;
-  $(".sum .fat").textContent=rwf(t)+" RWF";$(".sum small").textContent=n===1?"for 1 person":`for ${n} people`;
-  $("#tw").href=WA+encodeURIComponent(`Hello AfriPot, we are ${n} ${n===1?"person":"people"} and we would like ${O[o][2]}. About ${rwf(t)} RWF. When can we come?`)};
-const step=d=>{const w=n;n=Math.min(50,Math.max(1,n+d));if(n===w)return;f();pop(300+n*9);if(!calm)$("#pn").animate([{transform:`translateY(${d*9}px) scale(.8)`},{transform:"none"}],{duration:200,easing:"cubic-bezier(.3,1.7,.5,1)"})};
+/* your table: how many people, a tap for each plate, and the price for the whole table */
+{const O=[["Luwombo",10000,"pot","p10-03"],["Buffet",12000,"buffet","t889",1],["Tilapia",15000,"fish","p05-03"],["Brochette",10000,"brochette","p07-08"],["Burger",10000,"burger","p06-06"],["Pizza",13000,"pizza","p06-12"],["AfriPot beef",14000,"beef","p05-08"]].map(([n,p,i,id,per])=>({n,p,i,id,per,w:0,q:0})),bx=$(".eat"),st=$(".stp"),MIN='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12"/></svg>',PLUS='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M10 4v12"/></svg>';let n=4;
+const draw=()=>{bx.style.setProperty("--a",3-O.length%3);bx.style.setProperty("--b",4-O.length%4);
+  bx.innerHTML=O.map((x,i)=>`<div data-i="${i}"><button class="p" data-d="1">${x.i?`<img src="/site-home/img/${x.i}.webp" alt="">`:use("sp","pi0")}<strong>${esc(x.n)}</strong><small>${rwf(x.p)}${x.per?" each":""}</small></button><span class="ct"><button data-d="-1" aria-label="One less ${esc(x.n)}">${MIN}</button><b></b><button data-d="1" aria-label="One more ${esc(x.n)}">${PLUS}</button></span></div>`).join("")+`<a class="all" href="${M.slice(0,-1)}" data-i="">${PLUS}<strong>Other dishes</strong><small>See the whole menu</small></a>`;
+  $(".all",bx).onclick=e=>{table=pick;openQ(e)};f()};
+const f=()=>{const on=O.filter(x=>x.q),t=on.reduce((a,x)=>a+x.q*x.p,0),c=on.reduce((a,x)=>a+x.q,0),who=`${n} ${n===1?"person":"people"}`;$("#pn").textContent=n;$("[data-n='-1']",st).disabled=n<2;$("[data-n='1']",st).disabled=n>49;
+  $$("div",bx).forEach((d,i)=>{const x=O[i];d.classList.toggle("on",x.q>0);$("b",d).textContent=x.q;$(".p",d).setAttribute("aria-label",`${x.n}, ${rwf(x.p)} RWF${x.q?`, ${x.q} chosen`:""}`)});
+  $(".sum").classList.toggle("no",!c);$(".sum .fat").textContent=c?rwf(t)+" RWF":"";$(".sum small").textContent=c?`${c} ${c===1?"dish":"dishes"} for ${who}`:"Tap the dishes you'd like to see the price.";
+  $("#tw").href=WA+encodeURIComponent(`Hello AfriPot, we are ${who} and we would like a table.`+(c?`\nWe would like:\n${on.map(x=>`${x.q} x ${x.n}`).join("\n")}\nAbout ${rwf(t)} RWF.`:"")+"\nWhen can we come?");return c};
+// the buffet is for everybody at the table, every other dish is one plate for each tap
+const put=(x,d)=>{x.q=x.per&&!x.q&&d>0?n:Math.min(50,Math.max(0,x.q+d));f();if(!calm&&d>0){const e=$$("div",bx)[O.indexOf(x)];$("img,.pi0",e)?.animate([{transform:"none"},{transform:"scale(1.12)"},{transform:"none"}],{duration:260,easing:"ease-out"})}};
+const pick=y=>{let x=O.find(x=>x.id===y.id&&x.w===y.w);if(!x){x={id:y.id,w:y.w,n:(l=>l[0].toUpperCase()+l.slice(1))(y.n.toLowerCase())+(y.s?` (${y.s})`:""),p:y.p,i:y.i,q:0};O.push(x);draw()}put(x,1)};
+bx.addEventListener("click",e=>{const b=e.target.closest("button");if(b)put(O[+b.closest("div").dataset.i],+b.dataset.d)});
+tableB=()=>{const c=O.reduce((a,x)=>a+x.q,0);return c?`Back to my table: ${rwf(O.reduce((a,x)=>a+x.q*x.p,0))} RWF`:"Back to my table"};
+const step=d=>{const w=n;n=Math.min(50,Math.max(1,n+d));if(n===w)return;O.forEach(x=>{if(x.per&&x.q===w)x.q=n});f();if(!calm)$("#pn").animate([{transform:`translateY(${d*9}px) scale(.8)`},{transform:"none"}],{duration:200,easing:"cubic-bezier(.3,1.7,.5,1)"})};
 // holding the button counts on by itself
 let h;const stop=()=>clearTimeout(h);st.onpointerdown=e=>{const b=e.target.closest("button");if(!b||e.button)return;const d=+b.dataset.n;step(d);const go=()=>{step(d);h=setTimeout(go,110)};h=setTimeout(go,480)};["pointerup","pointercancel","blur"].forEach(x=>addEventListener(x,stop));st.oncontextmenu=e=>e.preventDefault();st.onclick=e=>{const b=e.target.closest("button");if(b&&!e.detail)step(+b.dataset.n)};
-bx.onclick=e=>{const b=e.target.closest("button");if(!b)return;o=+b.dataset.i;f();pop();if(!calm)$("img",b).animate([{transform:"none"},{transform:"scale(1.16) rotate(-6deg)"},{transform:"none"}],{duration:380,easing:"ease-out"})};
-redo.push(m=>{["p10-03","t889","p05-03"].forEach((i,k)=>{if(m[i]?.price)O[k][1]=m[i].price});draw()});draw()}
+redo.push(m=>{O.forEach(x=>{const i=m[x.id];if(i)x.p=(x.w?i.price2:i.price)??x.p});draw()});draw()}
 
 $(".seek").onsubmit=e=>{e.preventDefault();const v=$("input",e.target).value.trim();open("https://www.google.com/maps/dir/?api=1&destination=AfriPot+Cuisine+Kigali"+(v?"&origin="+encodeURIComponent(v+", Rwanda"):""),"_blank","noopener")};
 $(".ft form").onsubmit=e=>{e.preventDefault();const v=$("input",e.target).value.trim();if(!v){$("input",e.target).focus();return say("Write your question first")}open(WA+encodeURIComponent("Hello AfriPot, "+v),"_blank","noopener")};
@@ -111,6 +119,8 @@ u.onclick=()=>{if(busy)return;const home=()=>$(".logo").focus({preventScroll:tru
 /* the menu button follows the visitor whenever the big one in the hero is out of sight */
 {const big=$(".say .call"),f=big.cloneNode(true),up=$(".up");f.className="call fl";up.before(f);
 new IntersectionObserver(([e])=>f.classList.toggle("on",!e.isIntersecting),{threshold:.6}).observe($(".mb",big));
+// while a table is being planned its own button is enough
+new IntersectionObserver(([e])=>f.classList.toggle("off",e.isIntersecting),{threshold:.25}).observe($(".calc"));
 const by=()=>{f.classList.toggle("by",up.classList.contains("lift"));f.classList.toggle("lift",up.classList.contains("lift")&&up.classList.contains("on"))};new MutationObserver(by).observe(up,{attributes:true,attributeFilter:["class"]});by()}
 drawBag();
 /* today's prices from the digital menu; without an answer the page keeps the ones above */
