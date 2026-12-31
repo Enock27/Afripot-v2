@@ -51,7 +51,9 @@ app.get('/menu', async (c) => {
   const d = await db();
   const state = await shop.sync(d); // prices and sold-out dishes, as they are in the order manager
   const s = await settings(d.query);
-  const tag = `"v3-r${s.revision}-${state.tag}"`; // raise v3 when the shape of this answer changes
+  // the time of the last change to a dish: a text corrected by a migration must reach browsers that keep a copy too
+  const [{ at }] = await d.query('SELECT extract(epoch FROM max(updated_at))::bigint::text AS at FROM items');
+  const tag = `"v4-r${s.revision}-${at}-${state.tag}"`; // raise v4 when the shape of this answer changes
   c.header('Cache-Control', 'public, max-age=0, must-revalidate');
   c.header('ETag', tag);
   if ((c.req.header('if-none-match') || '').includes(tag)) return c.body(null, 304);

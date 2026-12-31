@@ -163,3 +163,11 @@ test('every link names a line of the menu', async () => {
   assert.deepEqual(Object.keys(links).filter((id) => id[0] === 'p' && id !== 'p06-10' && !ids.has(id)), []);
   assert.equal(typeof fromManager, 'function');
 });
+
+test('a text corrected by a database migration reaches browsers that keep a copy', async () => {
+  const tag = (await call('/menu')).headers.get('etag');
+  await (await db()).query("UPDATE items SET description='New words', updated_at=now()+interval '1 hour' WHERE id='p03-01'");
+  const again = await call('/menu', { headers: { 'if-none-match': tag } });
+  assert.equal(again.status, 200);
+  assert.equal(again.json.items.find((i) => i.id === 'p03-01').desc, 'New words');
+});
