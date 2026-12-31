@@ -1,7 +1,7 @@
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { api, fmt, parsePrice } from './api.js';
 import { Icon } from './icons.jsx';
-import { Err, Glide, Roll, Switch, useTask } from './ui.jsx';
+import { Err, Glide, Head, Roll, Switch, useTask } from './ui.jsx';
 import { GROUPS, NOTE, catsOf, groupOf, label, noPrice, twoPrices } from './shared.js';
 import Editor from './editor.jsx';
 
@@ -35,11 +35,13 @@ export default function Menu({ data, layout, reload, say, draft, setDraft, view,
   let left = limit;
   return (
     <>
+      <Head title="Menu and prices">
       <div className="top">
         <Glide className="seg" role="group" aria-label="Menu">{['food', 'drinks'].map((s) => <button key={s} aria-pressed={section === s && !all} onClick={() => to({ section: s, group: GROUPS[s][0].id, cat: '', only: 'all', find: '' })}>{s === 'food' ? 'Food' : 'Drinks'}</button>)}</Glide>
         <label className="find"><Icon n="search" /><input type="search" placeholder="Search the whole menu" aria-label="Search the whole menu" value={find} onChange={(e) => to({ find: e.target.value })} onKeyDown={(e) => { if (e.key === 'Escape' && find) { e.preventDefault(); to({ find: '' }); } }} /><kbd>/</kbd></label>
         <button className="primary add" onClick={add}><Icon n="plus" /><span>Add item</span></button>
       </div>
+      </Head>
       <Glide className="groups" role="group" aria-label="Part of the menu">
         {GROUPS[section].map((g) => { const n = catsOf(data.categories, section, g.id).reduce((a, c) => a + of(c).filter((i) => i.slot_id !== NOTE).length, 0); return <button key={g.id} aria-pressed={!all && group === g.id} onClick={() => to({ group: g.id, cat: '', only: 'all', find: '' })}><Icon n={g.id} /><span className="long">{g.full}</span><span className="short">{g.name}</span><small>{n}</small></button>; })}
       </Glide>

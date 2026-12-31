@@ -8,6 +8,8 @@ export const useTask = () => {
   return { busy, error, setError, run };
 };
 export const Field = ({ label, hint, children }) => <label className="field"><span>{label}</span>{children}{hint && <small>{hint}</small>}</label>;
+// The green top of a page: the title, one line about it, and maybe a search.
+export const Head = ({ title, sub, children }) => <header className="pagehead"><h1>{title}</h1>{sub && <p>{sub}</p>}{children}</header>;
 export const Err = ({ children }) => (children ? <p className="error" role="alert">{children}</p> : null);
 export const Switch = ({ on, label, ...p }) => <button type="button" className="switch" role="switch" aria-checked={on} aria-label={label} title={on ? 'Showing on the menu' : 'Hidden from the menu'} {...p} />;
 

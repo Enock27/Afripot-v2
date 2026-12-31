@@ -69,9 +69,8 @@ function Shell({ user, logout }) {
   const Item = ([k, long, i, short]) => <button key={k} aria-current={tab === k ? 'page' : undefined} onClick={() => { go(k); if (k === 'menu') setView((o) => (o.find || !o.group ? { section: o.section, group: GROUPS[o.section][0].id, cat: '', only: 'all', find: '' } : o)); }} title={slim ? long : undefined}><Icon n={i} /><span className="long">{long}</span><span className="short">{short || long}</span>{k === 'menu' && changed.length > 0 && <em>{changed.length}</em>}</button>;
   return (
     <div className={'shell' + (slim ? ' slim' : '')}>
-      <div className="light" aria-hidden="true"><i className="food" /><i className="drinks" /></div>
       <aside>
-        <div className="brand"><img src="/icon.png" alt="" width="44" height="44" /><div><b>AfriPot</b><small>Menu admin</small></div></div>
+        <div className="brand"><span className="logo"><img src="/site-home/img/logo-woman.webp" alt="" width="360" height="385" /></span><div><img src="/site-home/img/logo-name.webp" alt="AfriPot Cuisine" width="480" height="288" /></div></div>
         <nav aria-label="Admin"><Glide>{tabs.map(Item)}</Glide></nav>
         <div className="who">
           <a href="/" target="_blank" rel="noreferrer" title="View menu"><Icon n="open" /><span>View menu</span></a>

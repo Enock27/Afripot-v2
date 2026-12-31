@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Icon } from './icons.jsx';
-import { Roll } from './ui.jsx';
+import { Head, Roll } from './ui.jsx';
 import { GROUPS, NOTE, groupOf, noPrice } from './shared.js';
 
 const hello = () => { const h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'; };
@@ -43,12 +43,11 @@ export default function Home({ data, user, go }) {
   );
   return (
     <>
-      <header className="hero">
-        <h1>{hello()}, {user.name.trim().split(/\s+/)[0]}</h1>
+      <Head title={`${hello()}, ${user.name.trim().split(/\s+/)[0]}`}>
         <form className="find" role="search" onSubmit={(e) => { e.preventDefault(); go('menu', { find: q }); }}>
           <Icon n="search" /><input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Find a dish to change its price" aria-label="Find a dish or a drink" /><button className="primary">Find</button>
         </form>
-      </header>
+      </Head>
       <div className="books"><Book s="food" art="p01" title="Food" unit="dishes" /><Book s="drinks" art="p13" title="Drinks" unit="drinks" /></div>
       <h2 className="mini">Worth a look</h2>
       <div className="checks">

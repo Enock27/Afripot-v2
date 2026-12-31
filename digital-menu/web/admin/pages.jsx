@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { api } from './api.js';
 import { qr, qrSvg, qrPng, qrPdf } from './qr.js';
 import { Icon } from './icons.jsx';
-import { Err, Field, Switch, ask, useTask } from './ui.jsx';
+import { Err, Field, Head, Switch, ask, useTask } from './ui.jsx';
 import { GROUPS, catsOf } from './shared.js';
 
 // ---------- categories
@@ -14,7 +14,7 @@ export function Categories({ data, reload, say, go }) {
   const flip = (c) => act(() => put(c, { active: !c.active }), c.active ? `${c.name} is hidden` : `${c.name} is showing`, () => act(() => put(c, {}), c.active ? `${c.name} is showing` : `${c.name} is hidden`));
   return (
     <>
-      <h1>Categories</h1>
+      <Head title="Categories" sub="The sections of the menu, in the order customers see them." />
       <form className="inline tile" onSubmit={add}>
         <Field label="New category"><input name="name" required maxLength={40} placeholder="For example, Desserts" /></Field>
         <Field label="Menu"><select name="section"><option value="food">Food</option><option value="drinks">Drinks</option></select></Field>
@@ -62,11 +62,10 @@ export function Qr({ data, reload, say, owner }) {
   };
   return (
     <>
-      <h1>QR code</h1>
+      <Head title="QR code" sub="Customers scan it and the menu opens." />
       <div className="qr">
         <div className="code" dangerouslySetInnerHTML={{ __html: qrSvg(code) }} />
         <div>
-          <p className="lead">Customers scan it and the menu opens.</p>
           <div className="addr"><a href={saved} target="_blank" rel="noreferrer">{saved.replace(/^https?:\/\//, '')}</a><button onClick={async () => { try { await navigator.clipboard.writeText(saved); say('Address copied'); } catch { say(saved); } }}><Icon n="copy" />Copy</button></div>
           <div className="gets">
             <button onClick={() => give(qrPdf(code), 'pdf')}><Icon n="down" /><b>PDF</b><span>For printing</span></button>
@@ -95,8 +94,7 @@ export function People({ user, say }) {
   const remove = async (u) => (await ask(`Remove ${u.name}?`, { more: 'They are logged out and can no longer change the menu.', yes: 'Remove', danger: true })) && t.run(async () => { await api(`/admin/users/${u.id}`, 'DELETE'); await load(); say(`${u.name} removed`); });
   return (
     <>
-      <h1>People</h1>
-      <p className="lead">Editors change prices, items, categories and photos. Owners also manage people, the QR address and settings.</p>
+      <Head title="People" sub="Editors change prices, items, categories and photos. Owners also manage people, the QR address and settings." />
       <div className="persons">
         {users.map((u) => (
           <div className="person" key={u.id}>
@@ -169,7 +167,7 @@ export function Settings({ data, reload, say, owner }) {
   const pass = (e) => { e.preventDefault(); const form = e.target, b = Object.fromEntries(new FormData(form)); p.run(async () => { await api('/admin/me/password', 'PUT', b); form.reset(); say('Password changed'); }); };
   return (
     <>
-      <h1>Settings</h1>
+      <Head title="Settings" />
       <div className="cards">
       {owner && <section className="card">
         <Field label="How prices are written" hint="The printed menu mixes both styles from line to line.">
