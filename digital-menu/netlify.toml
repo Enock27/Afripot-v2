@@ -49,14 +49,6 @@
   [headers.values]
     Cache-Control = "public, max-age=2592000"
 
-# Dish photos shown by the AfriPot app.
-[[headers]]
-  for = "/dishes/*"
-  [headers.values]
-    Cache-Control = "public, max-age=2592000"
-    Access-Control-Allow-Origin = "*"
-    X-Robots-Tag = "noindex"
-
 [[headers]]
   for = "/admin/*"
   [headers.values]
