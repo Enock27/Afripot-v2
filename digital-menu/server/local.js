@@ -27,8 +27,11 @@ const app = new Hono();
 app.all('/api/*', (c) => api.fetch(c.req.raw, { ip: getConnInfo(c).remote.address }));
 app.get('/admin', (c) => c.redirect('/admin/'));
 // Same security headers as online, read from netlify.toml.
-const headers = [...readFileSync('netlify.toml', 'utf8').split('[[headers]]')[1].matchAll(/^\s+([A-Za-z-]+) = "(.*)"$/gm)].filter(([, k]) => k !== 'Strict-Transport-Security');
-app.use('*', async (c, next) => { await next(); for (const [, k, v] of headers) c.header(k, v); });
+const rules = readFileSync('netlify.toml', 'utf8').split('[[headers]]').slice(1).map((b) => ({
+  path: /for = "(.*?)"/.exec(b)[1].replace(/\*$/, ''), all: /for = ".*\*"/.test(b),
+  set: [...b.matchAll(/^\s+([A-Za-z-]+) = "(.*)"$/gm)].filter(([, k]) => k !== 'Strict-Transport-Security'),
+}));
+app.use('*', async (c, next) => { await next(); for (const r of rules) if (r.all ? c.req.path.startsWith(r.path) : c.req.path === r.path) for (const [, k, v] of r.set) c.header(k, v); });
 app.use('*', serveStatic({ root: './dist' }));
 
 const port = +process.env.PORT || 3000;

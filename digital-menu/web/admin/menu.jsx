@@ -11,6 +11,7 @@ const valueOf = (draft, i, k) => (draft[i.id]?.[k] !== undefined ? draft[i.id][k
 export default function Menu({ data, layout, reload, say, draft, setDraft, view, setView }) {
   const [edit, setEdit] = useState(null), [limit, setLimit] = useState(100);
   const t = useTask(), { section, group, cat, only, find } = view;
+  const shop = useMemo(() => new Set(data.shop), [data]);
   const to = (v) => { setLimit(100); setView((o) => ({ ...o, ...v })); };
   const byCat = useMemo(() => data.items.reduce((m, i) => (m.has(i.category_id) ? m.get(i.category_id).push(i) : m.set(i.category_id, [i]), m), new Map()), [data]);
   const of = (c) => byCat.get(c.id) || [];
@@ -25,7 +26,7 @@ export default function Menu({ data, layout, reload, say, draft, setDraft, view,
   const add = () => setEdit({ category_id: (cat && !all ? cat : (all ? catsOf(data.categories, section, GROUPS[section][0].id) : cats)[0].id) });
   useEffect(() => { if (view.add) { add(); setView((o) => ({ ...o, add: 0 })); } }, [view.add]); // eslint-disable-line
   // Puts every old printed price into the empty boxes. Nothing is published until Publish is pressed.
-  const refill = data.items.filter((i) => ['price', 'price2'].some((k) => i['printed_' + k] != null && valueOf(draft, i, k) === ''));
+  const refill = data.items.filter((i) => !shop.has(i.id) && ['price', 'price2'].some((k) => i['printed_' + k] != null && valueOf(draft, i, k) === ''));
   const fillAll = () => setDraft((d) => {
     const n = { ...d };
     for (const i of refill) for (const k of ['price', 'price2']) if (i['printed_' + k] != null && valueOf(d, i, k) === '') n[i.id] = { ...n[i.id], [k]: fmt(i['printed_' + k]) };
@@ -44,6 +45,7 @@ export default function Menu({ data, layout, reload, say, draft, setDraft, view,
       </Glide>
       <Err>{t.error}</Err>
       {refill.length > 0 && !q && <div className="fill"><span>{s_(refill.length, 'item')} can take the price from the printed menu.</span><button onClick={fillAll}>Fill them in</button><small>You can check and change them before you publish.</small></div>}
+      {shop.size > 0 && <p className="same">Prices come from the order manager. Change a price there: the website, the menu and the app all follow in about a minute. Only items that are not sold online have a price box here.</p>}
       <div className="chips">
         {!all && cats.length > 1 && cats.map((c) => <button key={c.id} aria-pressed={cat === c.id} onClick={() => to({ cat: cat === c.id ? '' : c.id })}>{label(c, data.categories, layout)}</button>)}
         {all && only !== 'all' && !q && <button aria-pressed="true" onClick={() => to({ group: GROUPS[section][0].id, only: 'all' })}>{only === 'none' ? 'No price' : only === 'hidden' ? 'Hidden' : 'No photo'}, whole menu<Icon n="close" /></button>}
@@ -57,7 +59,7 @@ export default function Menu({ data, layout, reload, say, draft, setDraft, view,
         return (
           <section className={'fold' + (on.length ? '' : ' off')} key={c.id} inert={!on.length}><div>
             <h2 className="head">{label(c, data.categories, layout)}{!c.active && <em>Hidden category</em>}{twoPrices(c) && <span className="cols"><i>Per shot</i><i>Per bottle</i></span>}</h2>
-            {items.map((i) => <Row key={i.id} {...{ i, c, draft, set, busy: t.busy, toggle, setEdit }} off={!all && !fits(i, c)} />)}
+            {items.map((i) => <Row key={i.id} {...{ i, c, draft, set, busy: t.busy, toggle, setEdit, fixed: shop.has(i.id) }} off={!all && !fits(i, c)} />)}
           </div></section>
         );
       })}
@@ -68,7 +70,7 @@ export default function Menu({ data, layout, reload, say, draft, setDraft, view,
   );
 }
 
-function Row({ i, c, draft, set, busy, toggle, setEdit, off }) {
+function Row({ i, c, draft, set, busy, toggle, setEdit, off, fixed }) {
   const two = twoPrices(c), was = draft[i.id];
   return (
     <div className={'fold' + (off ? ' off' : '')} inert={off}><div>
@@ -77,7 +79,7 @@ function Row({ i, c, draft, set, busy, toggle, setEdit, off }) {
           {i.image_id ? <img src={`/api/photo/${i.image_id}`} alt="" loading="lazy" /> : <span className="pic"><Icon n={groupOf(c)} /></span>}
           <span><b>{i.name}</b>{i.measure && <small> {i.measure}</small>}{i.description && <small className="desc">{i.description}</small>}</span>
         </button>
-        {i.slot_id === NOTE ? <span className="soft">Text only</span> : <div className="prices">{(two ? ['price', 'price2'] : ['price']).map((k) => <Price key={k} {...{ i, k, two, set }} v={was?.[k] !== undefined ? was[k] : fmt(i[k])} />)}</div>}
+        {i.slot_id === NOTE ? <span className="soft">Text only</span> : <div className="prices">{(two ? ['price', 'price2'] : ['price']).map((k) => <Price key={k} {...{ i, k, two, set, fixed }} v={was?.[k] !== undefined ? was[k] : fmt(i[k])} />)}</div>}
         <Switch on={i.active} label={`Show ${i.name} on the menu`} disabled={busy} onClick={() => toggle(i)} />
         <button className="edit" onClick={() => setEdit(i)} aria-label={`Edit ${i.name}`} title="Edit"><Icon n="next" /></button>
       </div>
@@ -85,7 +87,8 @@ function Row({ i, c, draft, set, busy, toggle, setEdit, off }) {
   );
 }
 
-function Price({ i, k, two, set, v }) {
+function Price({ i, k, two, set, v, fixed }) {
+  if (fixed) return <div className="price fixed" title="Change this price in the order manager">{two && <span className="lbl" aria-hidden="true">{k === 'price' ? 'Shot' : 'Bottle'}</span>}<output>{i[k] == null ? 'No price' : fmt(i[k])}</output></div>;
   const n = parsePrice(v), wrong = n === undefined, new_ = !wrong && n !== i[k], old = i['printed_' + k], by = k === 'price2' ? 5000 : 500;
   const step = (d) => set(i, k, fmt(Math.max(0, (n || 0) + d * by)));
   const key = (e) => {

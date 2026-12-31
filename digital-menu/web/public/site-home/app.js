@@ -1,6 +1,6 @@
 (()=>{
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)],calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
-const M="https://menu.afripotcuisine.kitchen/#",WA="https://wa.me/250795304581?text=",rwf=n=>n.toLocaleString("en-US"),use=(i,c="")=>`<svg class="${c}" viewBox="0 0 24 24" aria-hidden="true"><use href="#${i}"/></svg>`;
+const M="https://menu.afripotcuisine.kitchen/#",WA="https://wa.me/250795304581?text=",OR="https://menu.afripotcuisine.kitchen/order/",rwf=n=>n.toLocaleString("en-US"),use=(i,c="")=>`<svg class="${c}" viewBox="0 0 24 24" aria-hidden="true"><use href="#${i}"/></svg>`;
 // Dishes and prices as on the digital menu. The three marks are appetite, sharing, napkins (0 to 5).
 const D={
 pot:{n:"Chicken luwombo",p:10000,i:"pot",d:"Chicken cooked slowly in a banana leaf, served in its own sauce.",m:[3,1,2],c:"luwombo",t:"local",l:"House favourite",k:"green"},
@@ -28,13 +28,20 @@ function drawBag(){
   const q=bag.reduce((a,b)=>a+b.q,0),sum=bag.reduce((a,b)=>a+b.q*b.p,0);$("#n").textContent=q;
   $("ul",box).innerHTML=bag.map((b,i)=>`<li>${b.i?`<img src="/site-home/img/${b.i}.webp" alt="">`:use("sp","pi0")}<div><strong>${b.n}</strong>${b.s?`<small>${b.s}</small><br>`:""}${rwf(b.p)} RWF</div><div class="q"><button data-d="${i}" aria-label="One less ${b.n}">−</button>${b.q}<button data-a="${i}" aria-label="One more ${b.n}">+</button></div></li>`).join("");
   $(".emp",box).hidden=!!q;$("ul",box).hidden=$(".pay",box).hidden=!q;$(".tot span+span",box).textContent=rwf(sum)+" RWF";
-  $(".pay a",box).href=WA+encodeURIComponent("Hello AfriPot, I would like to order:\n"+bag.map(b=>`${b.q} x ${b.n}${b.s?" ("+b.s+")":""}: ${rwf(b.q*b.p)} RWF`).join("\n")+`\nTotal: ${rwf(sum)} RWF`);
+  const no=live?bag.filter(b=>!web(b)):[],all=no.length===bag.length;$(".on",box).hidden=$(".pay small",box).hidden=all;$(".wt",$(".pay",box)).textContent=all?"Send it on WhatsApp":"Send it on WhatsApp instead";
+  $(".nt",box).textContent=!no.length?"":`${no.map(b=>b.n).join(", ")}: not sold online today. ${all?"Ask us on WhatsApp.":"We leave "+(no.length>1?"them":"it")+" out when you order and pay."}`;
+  $(".pay .wt",box).href=WA+encodeURIComponent("Hello AfriPot, I would like to order:\n"+bag.map(b=>`${b.q} x ${b.n}${b.s?" ("+b.s+")":""}: ${rwf(b.q*b.p)} RWF`).join("\n")+`\nTotal: ${rwf(sum)} RWF`);
   try{localStorage.setItem("afripot-order",JSON.stringify(bag))}catch{}
 }
+// what the order page calls a dish: "chicken-luwombo", or "meat-wrap:Fish"
+const web=b=>{const i=live?.items.find(i=>i.id===b.id)||live?.items.find(i=>i.name===b.n);return i&&(Array.isArray(i.o)?i.o[b.w||0]:i.o)||""};
+// the dishes go to the order page (the same cart, payment and tracking as the app), and leave this list
+$(".on",box).onclick=async e=>{if(e.ctrlKey||e.metaKey)return;e.preventDefault();e.currentTarget.classList.add("wait");await Promise.race([menuP,new Promise(r=>setTimeout(r,6000))]);
+  const a=bag.filter(web).map(b=>web(b)+(b.q>1?"*"+Math.min(b.q,20):""));$(".on",box).classList.remove("wait");if(live){bag=bag.filter(b=>!web(b));drawBag();box.close()}location.href=OR+(a.length?"#/add?i="+a.join(","):"#/menu")};
 function add(x){const o=bag.find(b=>b.n===x.n&&(b.s||"")===(x.s||"")&&b.p===x.p);o?o.q++:bag.push({id:x.id,w:x.w,n:x.n,p:x.p,i:x.i,s:x.s,q:1});drawBag();pop(600);say(x.n+" added");if(!calm)$("#n").animate([{transform:"scale(1)"},{transform:"scale(1.7)"},{transform:"scale(1)"}],320)}
-box.onclick=e=>{const b=e.target.closest("button");if(e.target===box||b?.matches(".x"))return box.close();if(!b)return;if(b.dataset.close!==undefined){box.close();$("#menu").scrollIntoView();return}
+box.onclick=e=>{const b=e.target.closest("button");if(e.target===box||b?.matches(".x"))return box.close();if(!b)return;
   if(b.dataset.a)bag[b.dataset.a].q++;if(b.dataset.d&&!--bag[b.dataset.d].q)bag.splice(b.dataset.d,1);drawBag();pop()};
-$$("[data-bag]").forEach(b=>b.onclick=()=>{drawBag();box.showModal();pop()});
+$$("[data-bag]").forEach(b=>b.onclick=()=>{if(!bag.length&&b.matches(".btn"))return location.href=OR+"#/menu";drawBag();box.showModal();pop()});
 const pm=$(".pm");$(".burger").onclick=()=>pm.showModal();pm.onclick=e=>{if(e.target.closest("a,.x"))pm.close()};
 
 /* tapes */
@@ -69,7 +76,7 @@ let live,got;const menuP=new Promise(r=>got=r),qk=$(".qk"),qi=$("input",qk),ql=$
 const PART={"1/2 bottle":"Half bottle","1/4 bottle":"Quarter bottle","1/8 bottle":"1/8 bottle","2 shots":"2 shots","1 shot":"1 shot","1 glass":"1 glass","1 pitcher":"1 pitcher"};
 const unit=(i,k)=>live.k[i.cat]?.layout!=="table"?"":PART[i.measure]||(k?i.cat==="wine-glasses"?"":"Bottle":i.price2==null?"":/glass/i.test(i.measure)?"1 glass":/shot/i.test(i.measure)?"1 shot":"");
 const kinds=t=>T[t][1].map(x=>Array.isArray(x)?[x[0],x.slice(1)]:[live.k[x]?.name,[x]]).filter(([n,c])=>n&&live.items.some(i=>c.includes(i.cat)));
-const rows=a=>{ql.innerHTML=a.map(i=>`<li><div><strong>${esc(i.name)}</strong>${i.desc?`<small>${esc(i.desc)}</small>`:""}</div><div class="pr">${[i.price,i.price2].map((p,k)=>p==null?"":`<span>${unit(i,k)}<button data-id="${esc(i.id)}" data-w="${k}" aria-label="Add ${esc(i.name)} ${unit(i,k)}, ${rwf(p)} RWF"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v12M2 8h12"/></svg>${rwf(p)}</button></span>`).join("")||"<span>Ask us</span>"}</div></li>`).join("");ql.scrollTop=0};
+const rows=a=>{ql.innerHTML=a.map(i=>`<li><div><strong>${esc(i.name)}</strong>${i.desc?`<small>${esc(i.desc)}</small>`:""}</div><div class="pr">${[i.price,i.price2].map((p,k)=>p==null?"":i.out?`<span>${rwf(p)} RWF</span>`:`<span>${unit(i,k)}<button data-id="${esc(i.id)}" data-w="${k}" aria-label="Add ${esc(i.name)} ${unit(i,k)}, ${rwf(p)} RWF"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v12M2 8h12"/></svg>${rwf(p)}</button></span>`).join("")||"<span>Ask us</span>"}${i.out?"<em>Sold out today</em>":""}</div></li>`).join("");ql.scrollTop=0};
 const goB=()=>{const n=bag.reduce((a,b)=>a+b.q,0),b=$(".so",qk);b.hidden=!n;b.textContent=`See my order: ${rwf(bag.reduce((a,b)=>a+b.q*b.p,0))} RWF`};
 let ks=[],tile="",find;
 const show=n=>{$$("button",$(".cs",qk)).forEach((b,i)=>b.setAttribute("aria-pressed",i===n));$(".no",qk).textContent="";rows(live.items.filter(i=>ks[n][1].includes(i.cat)))};

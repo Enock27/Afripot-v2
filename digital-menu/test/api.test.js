@@ -4,6 +4,9 @@ process.env.SETUP_CODE = 'unit-test-code';
 const { openDatabase, migrate } = await import('../server/local-db.js');
 const { db } = await import('../server/db.js');
 const { default: app, hooks } = await import('../server/app.js');
+const { source } = await import('../server/shop.js');
+const fromManager = source.load;
+source.load = null; // no order manager in these tests, except in the last ones
 let cleared = 0;
 hooks.changed = async () => { cleared++; };
 
@@ -126,4 +129,37 @@ test('a backup moves the whole menu to another copy', async () => {
 test('log out ends the session on the server', async () => {
   await call('/logout', { method: 'POST', cookie: owner });
   assert.equal((await call('/admin/menu', { cookie: owner })).status, 401);
+});
+
+test('prices and sold-out dishes follow the order manager', async () => {
+  const p = (slug, current_price, is_available = true, options = []) => ({ slug, current_price, is_available, categories: { is_active: true }, product_modifier_groups: options.length ? [{ modifier_groups: { is_active: true, modifier_options: options } }] : [] });
+  let rolex = p('rolex', 3300);
+  const rest = Array.from({ length: 60 }, (_, n) => p('other-' + n, 100));
+  source.load = async () => [rolex, p('grilled-tilapia', 15000, false), p('jameson-irish-whiskey-shot', 5500), p('jameson-irish-whiskey-bottle', 91000), p('whole-fish-or-chicken', 25000, true, [{ name: 'Fish', price_delta: 6000, is_active: true }]), ...rest];
+  source.every = 0;
+  const item = async (id) => (await call('/menu')).json.items.find((i) => i.id === id);
+  assert.deepEqual([(await item('p03-01')).price, (await item('p03-01')).o], [3300, 'rolex']);
+  assert.equal((await item('p05-03')).out, true);
+  assert.equal((await item('p05-03')).o, undefined);
+  const j = await item('p22-01');
+  assert.deepEqual([j.price, j.price2, j.o], [5500, 91000, ['jameson-irish-whiskey-shot', 'jameson-irish-whiskey-bottle']]);
+  assert.equal((await item('p07-11')).price, 31000); // a dish that is one option of a product
+  assert.equal((await item('p04-09')).o, undefined); // not sold online
+
+  const tag = (await call('/menu')).headers.get('etag');
+  rolex = p('rolex', 3300, false);
+  assert.notEqual((await call('/menu')).headers.get('etag'), tag);
+
+  // The order manager cannot be reached, or sends nonsense: the last prices stay.
+  source.load = async () => [];
+  assert.equal((await item('p03-01')).price, 3300);
+  source.load = async () => { throw new Error('offline'); };
+  assert.equal((await item('p03-01')).price, 3300);
+});
+test('every link names a line of the menu', async () => {
+  const { default: links } = await import('../server/order-links.js');
+  const ids = new Set((await (await db()).query('SELECT id FROM items')).map((r) => r.id));
+  // The t… lines came later, straight into the live database; p06-10 was deleted by a test above.
+  assert.deepEqual(Object.keys(links).filter((id) => id[0] === 'p' && id !== 'p06-10' && !ids.has(id)), []);
+  assert.equal(typeof fromManager, 'function');
 });

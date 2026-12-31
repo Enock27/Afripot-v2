@@ -314,6 +314,14 @@ $('form', finder).addEventListener('submit', (e) => { e.preventDefault(); $('.fo
 const PART = { '1/2 bottle': 'Half bottle', '1/4 bottle': 'Quarter bottle', '1/8 bottle': '1/8 bottle', '2 shots': '2 shots', '1 shot': '1 shot', '1 glass': '1 glass', '1 pitcher': '1 pitcher' };
 const part = (it) => PART[it.measure];
 const units = (it) => part(it) ? [part(it), part(it)] : [/glass/i.test(it.measure) ? '1 glass' : /shot/i.test(it.measure) ? '1 shot' : 'Price', it.cat === 'wine-glasses' ? 'Price' : 'Whole bottle'];
+// Ordering happens on /order: the phone app, in the browser. The server says what a line is called there.
+function order(it, one) {
+  if (it.out) return [make('p', { className: 'gone', textContent: 'Sold out today' })];
+  const [a, b] = Array.isArray(it.o) ? it.o : [it.o, null];
+  const go = (slug, text) => slug && make('a', { className: 'buy', href: `/order/#/add?i=${slug}`, textContent: text });
+  const links = [go(a, b ? `Order ${one.toLowerCase()}` : 'Order this'), go(b, a ? 'Order the bottle' : 'Order this')].filter(Boolean);
+  return links.length ? [make('div', { className: 'buys' }, ...links), make('p', { className: 'how', textContent: 'Delivery or pickup. Pay with MTN MoMo or Airtel Money.' })] : [];
+}
 function openDish(it) {
   const c = menu.cats.find((k) => k.id === it.cat), table = c?.layout === 'table';
   const [one, whole] = table ? units(it) : ['Price', ''];
@@ -328,6 +336,7 @@ function openDish(it) {
     it.desc && make('p', { className: 'desc', textContent: it.desc }),
     it.measure && it.measure !== 'bottle' && !part(it) && make('p', { className: 'desc', textContent: it.measure }),
     prices.length && make('dl', {}, ...prices.map(([k, n]) => make('div', {}, make('dt', { textContent: k }), make('dd', { textContent: `${cost(n)} RWF` })))),
+    ...order(it, one),
   ].filter(Boolean));
   openSheet(dish);
 }

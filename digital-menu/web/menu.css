@@ -78,7 +78,10 @@ svg:has(> use[href^="#i-"]) { width: 24px; height: 24px; flex: none; fill: none;
   .cover:hover .booklet, .cover:focus-visible .booklet { transform: translateY(-8px); }
   .cover:hover .front, .cover:focus-visible .front { transform: perspective(1500px) rotateY(-20deg); }
 }
-.find { order: 3; display: flex; align-items: center; gap: 12px; width: min(100%, 420px); height: 60px; padding: 0 24px; border-radius: 30px; text-align: left; font-weight: 700; font-size: 17px; transition: transform .16s var(--ease-out); }
+.acts { order: 3; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; width: min(100%, 620px); }
+.online { flex: 1 0 180px; display: grid; place-items: center; min-height: 60px; padding: 0 26px; border-radius: 30px; background: var(--ink); color: #fff; font-weight: 750; font-size: 17px; text-decoration: none; transition: transform .16s var(--ease-out); }
+.online:active { transform: scale(.985); }
+.find { display: flex; align-items: center; gap: 12px; flex: 1 1 260px; height: 60px; padding: 0 24px; border-radius: 30px; text-align: left; font-weight: 700; font-size: 17px; transition: transform .16s var(--ease-out); }
 .find svg { color: var(--cost); stroke-width: 2.8; }
 .find:active { transform: scale(.985); }
 @media (min-width: 900px) {
@@ -89,7 +92,7 @@ svg:has(> use[href^="#i-"]) { width: 24px; height: 24px; flex: none; fill: none;
   .word { width: 100%; margin: 0; } .word .cui { width: 46%; margin: 1.6dvh 0 0 27%; }
   .ask { display: block; margin: clamp(16px, 4.6dvh, 46px) 0 0; font: 850 clamp(30px, min(3.7vw, 8dvh), 60px)/.93 var(--text); font-stretch: 125%; text-transform: uppercase; letter-spacing: -.012em; }
   .ask span { display: block; color: var(--ink); }
-  .find { grid-row: 3; margin-top: clamp(16px, 3.6dvh, 34px); }
+  .acts { grid-row: 3; margin-top: clamp(16px, 3.6dvh, 34px); }
 }
 @media (hover: hover) and (pointer: fine) { .find:hover { transform: translateY(-2px) rotate(-1deg); } }
 
@@ -216,6 +219,12 @@ svg:has(> use[href^="#i-"]) { width: 24px; height: 24px; flex: none; fill: none;
 #dish dl { margin: 22px 0 0; display: flex; flex-wrap: wrap; gap: 10px 34px; }
 #dish dt { font-weight: 650; font-size: 15px; }
 #dish dd { margin: 4px 0 0; font: 400 35px/1 var(--fat); color: var(--cost); }
+#dish .buys { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+#dish .buy { flex: 1 1 180px; min-height: 58px; padding: 10px 24px; display: grid; place-items: center; text-align: center; border-radius: 99px; background: var(--orange, #f15a29); color: var(--ink, #111); font-weight: 750; font-size: 19px; text-decoration: none; transition: transform .16s; }
+#dish .buy:active { transform: scale(.97); }
+#dish .buy + .buy { background: #fff; color: #111; box-shadow: inset 0 0 0 2px #111; }
+#dish .how { margin: 12px 0 0; font-size: 15px; }
+#dish .gone { margin: 24px 0 0; padding: 14px 18px; border-radius: 16px; background: #fff1ea; color: #b3380d; font-weight: 700; }
 
 .hint { position: fixed; left: 50%; translate: -50% 0; bottom: calc(var(--dock) + 30px + env(safe-area-inset-bottom)); margin: 0; padding: 14px 22px; border-radius: 27px; width: max-content; max-width: calc(100% - 40px); text-align: center; font-weight: 650; pointer-events: none; }
 

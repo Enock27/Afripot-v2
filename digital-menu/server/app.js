@@ -3,6 +3,7 @@ import { bodyLimit } from 'hono/body-limit';
 import { createHash, timingSafeEqual } from 'node:crypto';
 import { db } from './db.js';
 import * as auth from './auth.js';
+import * as shop from './shop.js';
 
 // The host fills this in: it runs after every published change, to clear copies kept near customers.
 export const hooks = { changed: async () => {} };
@@ -48,18 +49,19 @@ const settings = async (q) => Object.fromEntries((await q('SELECT key,value FROM
 // ---------- public menu (no login)
 app.get('/menu', async (c) => {
   const d = await db();
+  const state = await shop.sync(d); // prices and sold-out dishes, as they are in the order manager
   const s = await settings(d.query);
-  const tag = `"v2-r${s.revision}"`; // raise v2 when the shape of this answer changes
+  const tag = `"v3-r${s.revision}-${state.tag}"`; // raise v3 when the shape of this answer changes
   c.header('Cache-Control', 'public, max-age=0, must-revalidate');
   c.header('ETag', tag);
   if ((c.req.header('if-none-match') || '').includes(tag)) return c.body(null, 304);
-  c.header('Netlify-CDN-Cache-Control', 'public, durable, s-maxage=3600');
+  c.header('Netlify-CDN-Cache-Control', 'public, durable, s-maxage=60, stale-while-revalidate=120');
   c.header('Netlify-Cache-Tag', 'menu');
   const cats = await d.query('SELECT id,name,section,layout FROM categories WHERE active ORDER BY sort,id');
   const items = await d.query(
     `SELECT i.id,i.category_id cat,i.slot_id slot,i.name,i.description "desc",i.measure,i.price,i.price2,i.image_id photo
      FROM items i JOIN categories k ON k.id=i.category_id WHERE i.active AND k.active ORDER BY i.sort,i.id`);
-  return c.json({ rev: +s.revision, style: s.number_style, jump: s.jump_button === 'on', kit: s.adobe_kit, contact: { phone: s.contact_phone, email: s.contact_email, web: s.contact_web }, cats, items });
+  return c.json({ rev: +s.revision, style: s.number_style, jump: s.jump_button === 'on', kit: s.adobe_kit, contact: { phone: s.contact_phone, email: s.contact_email, web: s.contact_web }, cats, items: items.map((i) => ({ ...i, ...state.of(i.id) })) });
 });
 
 app.get('/photo/:id', async (c) => {
@@ -139,20 +141,24 @@ const ownerOnly = async (c, next) => {
 
 admin.get('/menu', async (c) => {
   const d = await db();
+  await shop.sync(d);
   return c.json({
+    shop: shop.linked(),
     categories: await d.query('SELECT id,name,section,layout,active,(SELECT count(*)::int FROM items WHERE category_id=c.id) items FROM categories c ORDER BY sort,id'),
     items: await d.query('SELECT id,category_id,slot_id,name,description,measure,price,price2,printed_price,printed_price2,image_id,active FROM items ORDER BY sort,id'),
     settings: { ...(await settings(d.query)), setup_hash: undefined },
   });
 });
 
-// Save many prices together: all of them are published, or none.
+// Save many prices together: all of them are published, or none. Dishes that can be ordered online
+// take their price from the order manager, so those are refused here.
 admin.put('/prices', async (c) => {
   const { prices } = await c.req.json();
   if (!Array.isArray(prices) || !prices.length || prices.length > 2000) throw new Bad('No prices to save.');
   const rows = prices.map((p) => [String(p.id), money(p.price), money(p.price2)]);
   await (await db()).tx(async (q) => {
     for (const r of rows) {
+      if (shop.owns(r[0])) throw new Bad(MANAGED, 409);
       const hit = await q('UPDATE items SET price=$2,price2=$3,updated_at=now() WHERE id=$1 RETURNING id', r);
       if (!hit.length) throw new Bad('One of these items no longer exists. Please reload the page.', 409);
     }
@@ -161,6 +167,7 @@ admin.put('/prices', async (c) => {
   return c.json({ saved: rows.length });
 });
 
+const MANAGED = 'This price comes from the order manager. Change it there: the website and the app follow.';
 const categoryOf = async (q, id) => {
   const [k] = await q('SELECT * FROM categories WHERE id=$1', [String(id)]);
   if (!k) throw new Bad('Please choose a category.');
@@ -189,6 +196,7 @@ admin.put('/items/:id', async (c) => {
   await (await db()).tx(async (q) => {
     const [it] = await q('SELECT * FROM items WHERE id=$1 FOR UPDATE', [id]);
     if (!it) throw new Bad('This item no longer exists.', 404);
+    if (shop.owns(id)) [v[3], v[4]] = [it.price, it.price2]; // set in the order manager
     const k = await categoryOf(q, b.category_id);
     const slot = k.id === it.category_id ? it.slot_id : await freeSlot(q, k.id);
     await q('UPDATE items SET name=$2,description=$3,measure=$4,price=$5,price2=$6,active=$7,category_id=$8,slot_id=$9,updated_at=now() WHERE id=$1',

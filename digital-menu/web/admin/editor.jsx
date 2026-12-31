@@ -10,7 +10,7 @@ export default function Editor({ item, typed, data, layout, close: gone, saved, 
   const start = useMemo(() => ({ name: '', description: '', measure: '', active: true, ...item, price: typed?.price ?? fmt(item.price), price2: typed?.price2 ?? fmt(item.price2) }), []); // eslint-disable-line
   const [f, setF] = useState(start), [photo, setPhoto] = useState(null), [drop, setDrop] = useState(false), [over, setOver] = useState(false);
   const url = useMemo(() => (photo ? URL.createObjectURL(photo) : !drop && item.image_id ? `/api/photo/${item.image_id}` : null), [photo, drop, item]);
-  const cat = data.categories.find((c) => c.id === f.category_id), tab = twoPrices(cat), note = item.slot_id === NOTE;
+  const cat = data.categories.find((c) => c.id === f.category_id), tab = twoPrices(cat), note = item.slot_id === NOTE, fixed = data.shop?.includes(item.id);
   const on = (k) => (e) => setF((v) => ({ ...v, [k]: e.target.value }));
   const pick = (file) => { if (file && /^image\/(jpeg|png|webp)$/.test(file.type)) { setPhoto(file); setDrop(false); t.setError(''); } else if (file) t.setError('Please use a JPG, PNG or WebP photo.'); };
   const save = (e, close) => {
@@ -39,11 +39,12 @@ export default function Editor({ item, typed, data, layout, close: gone, saved, 
             <Field label="Name"><input required maxLength={90} value={f.name} onChange={on('name')} autoFocus={isNew} /></Field>
             {!tab && <Field label="Description"><textarea rows={2} maxLength={300} value={f.description} onChange={on('description')} /></Field>}
             <div className="two">
-              {!note && <Field label={tab ? 'Price per shot (RWF)' : 'Price (RWF)'}><input className="money" inputMode="numeric" placeholder="No price" value={f.price} onChange={on('price')} /></Field>}
-              {tab && <Field label="Price per bottle (RWF)"><input className="money" inputMode="numeric" placeholder="No price" value={f.price2} onChange={on('price2')} /></Field>}
+              {!note && <Field label={tab ? 'Price per shot (RWF)' : 'Price (RWF)'}><input className="money" inputMode="numeric" placeholder="No price" disabled={fixed} value={f.price} onChange={on('price')} /></Field>}
+              {tab && <Field label="Price per bottle (RWF)"><input className="money" inputMode="numeric" placeholder="No price" disabled={fixed} value={f.price2} onChange={on('price2')} /></Field>}
               <Field label="Category"><select value={f.category_id} onChange={on('category_id')} disabled={note}>{['food', 'drinks'].flatMap((s) => GROUPS[s].map((g) => <optgroup key={g.id} label={g.full}>{catsOf(data.categories, s, g.id).map((c) => <option key={c.id} value={c.id}>{label(c, data.categories, layout)}</option>)}</optgroup>))}</select></Field>
               {tab && <Field label="Size"><input placeholder="30 shots" maxLength={30} value={f.measure} onChange={on('measure')} /></Field>}
             </div>
+            {fixed && <p className="same">The price comes from the order manager. Change it there: the website, the menu and the app all follow.</p>}
             {!note && <div className={'photo' + (over ? ' over' : '')}>
               {url ? <img src={url} alt="" /> : <span className="pic"><Icon n="photo" /></span>}
               <div>
