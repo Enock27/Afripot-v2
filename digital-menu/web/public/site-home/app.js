@@ -48,10 +48,6 @@ box.onclick=e=>{const b=e.target.closest("button");if(e.target===box||b?.matches
 $$("[data-bag]").forEach(b=>b.onclick=()=>{if(!bag.length&&b.matches(".ob"))return ride(b,OR+"#/menu");drawBag();box.showModal();pop()});
 const pm=$(".pm");$(".burger").onclick=()=>pm.showModal();pm.onclick=e=>{if(e.target.closest("a,.x"))pm.close()};
 
-/* tapes */
-const tape=(el,w)=>{const s=`<span>${w.map(t=>t+`<svg class="sp"><use href="#sp"/></svg>`).join("")}</span>`;el.innerHTML=`<div>${s+s}</div><div>${s+s}</div>`};
-tape($(".t1"),["Luwombo","Mbuzi choma","Grilled tilapia","Isombe","Brochettes"]);tape($(".t2"),["Open till midnight","Live music","Free Wi-Fi","Catering","Breakfast from 7:00"]);
-
 /* what are you hungry for */
 const mood=[["Something local","pot"],["The grill","bro"],["Fish","fish"],["A feast","mixed"],["Quick bite","burger"],["Family time","rice"]],mc=$(".mood .chips"),im=$(".show img");
 ["fork","man","nap"].forEach((k,i)=>$(`.meter[data-k="${i}"] div`).innerHTML=use(k).repeat(5));
@@ -96,7 +92,7 @@ qk.onclick=e=>{if(e.target.closest(".x")||e.target===qk&&e.clientX<qk.getBoundin
 
 /* today */
 const cb=$$(".clock b");let was;function tick(){const t=kigali(),op=t.s>=25200,left=(op?86400:25200)-t.s;
-  if(op!==was){was=op;$("#th").innerHTML=op?"Kitchen<br>open<br>tonight":"Kitchen<br>opens<br>at seven";$("#tp").textContent=op?"We serve every day from 7:00 am until midnight. This is how long you still have today.":"The kitchen is resting. Breakfast starts at 7:00 am. This is how long you have to wait.";$("#line1").textContent=op?"Open today until midnight.":"We open at 7:00 am.";$("#line2").textContent=op?"Open until midnight in Kigali":"Opens at 7:00 am in Kigali";days()}
+  if(op!==was){was=op;$("#th").innerHTML=op?"Kitchen<br>open<br>tonight":"Kitchen<br>opens<br>at seven";$("#tp").textContent=op?"We serve every day from 7:00 am until midnight. This is how long you still have today.":"The kitchen is resting. Breakfast starts at 7:00 am. This is how long you have to wait.";$("#line1").textContent=op?"Open today until midnight.":"We open at 7:00 am.";days()}
   [left/3600,left/60%60,left%60].forEach((v,i)=>{const s=String(Math.floor(v)).padStart(2,"0");if(cb[i].textContent!==s){cb[i].textContent=s;if(!calm&&!document.hidden)cb[i].animate([{transform:"perspective(300px) rotateX(-70deg)"},{transform:"none"}],{duration:260,easing:"ease-out"})}})}
 function days(){const t=kigali(),W=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],n=W.indexOf(t.weekday),f=s=>`<span class="flap" aria-hidden="true">${[...s].map(c=>c===" "?'<i class="sp0"></i>':`<i>${c}</i>`).join("")}</span><span class="sr">${s}</span>`;
   $(".days tbody").innerHTML=W.map((d,i)=>{const k=(i-n+7)%7,x=new Date(Date.now()+k*864e5).toLocaleDateString("en-GB",{day:"numeric",month:"long",timeZone:"Africa/Kigali"});return[k,`<tr><td>${f(d.toUpperCase())}<small>${k?x:"Today, "+x}</small></td><td>${f("07:00")}</td><td><span class="stt ${!k&&t.s>=25200?"on":""}">${!k&&t.s>=25200?"Open now":k?"Until midnight":"Opens 7:00"}</span></td></tr>`]}).map(x=>x[1]).join("")}
@@ -130,7 +126,7 @@ $(".seek").onsubmit=e=>{e.preventDefault();const v=$("input",e.target).value.tri
 $(".ft form").onsubmit=e=>{e.preventDefault();const v=$("input",e.target).value.trim();if(!v){$("input",e.target).focus();return say("Write your question first")}open(WA+encodeURIComponent("Hello AfriPot, "+v),"_blank","noopener")};
 
 /* the dish follows the mouse a little */
-if(!calm&&matchMedia("(hover:hover) and (min-width:861px)").matches){const h=$(".hero"),d=$(".dish .pot"),s=$(".dish .side");h.onpointermove=e=>{const a=e.clientX/innerWidth-.5,b=e.clientY/innerHeight-.5;d.style.transform=`translate(${a*-16}px,${b*-10}px) rotate(${a*2.5}deg)`;s.style.translate=`${a*24}px ${b*16}px`}}
+if(!calm&&matchMedia("(hover:hover) and (min-width:861px)").matches){const h=$(".hero"),d=$(".dish .pot");h.onpointermove=e=>{const a=e.clientX/innerWidth-.5,b=e.clientY/innerHeight-.5;d.style.transform=`translate(${a*-16}px,${b*-10}px) rotate(${a*2.5}deg)`}}
 /* back to top: the pot fills its ring on the way down and flies home on the way up */
 {const u=$(".up"),im=$("img",u),tx=$("span",u);let busy=false;
 const see=()=>{const y=scrollY,max=document.documentElement.scrollHeight-innerHeight,f=max>0?Math.min(1,y/max):0,end=max-y<170;
@@ -154,6 +150,6 @@ const by=()=>{f.classList.toggle("by",up.classList.contains("on"));f.classList.t
 drawBag();
 /* today's prices from the digital menu; without an answer the page keeps the ones above */
 fetch(location.hostname.startsWith("menu.")?"/api/menu":"/site-home/menu").then(r=>r.ok?r.json():Promise.reject()).then(d=>{const m=Object.fromEntries(d.items.map(i=>[i.id,i]));if(!m["p10-03"]&&d.items.length<50)return got(0);
-  for(const k in IDS){const i=m[IDS[k]];if(!i)delete D[k];else if(i.price)D[k].p=i.price}live={k:Object.fromEntries(d.cats.map(c=>[c.id,c])),cats:d.cats,items:d.items.filter(i=>i.cat!=="reservation")};got(1);$$(".tl").forEach((a,i)=>{const n=live.items.filter(x=>kinds(i).some(k=>k[1].includes(x.cat))).length;$("small",a).textContent=n+(i===7?" drinks":" dishes")});if(D.pot)$("#hp").textContent=rwf(D.pot.p);redo.forEach(f=>f(m));
+  for(const k in IDS){const i=m[IDS[k]];if(!i)delete D[k];else if(i.price)D[k].p=i.price}live={k:Object.fromEntries(d.cats.map(c=>[c.id,c])),cats:d.cats,items:d.items.filter(i=>i.cat!=="reservation")};got(1);$$(".tl").forEach((a,i)=>{const n=live.items.filter(x=>kinds(i).some(k=>k[1].includes(x.cat))).length;$("small",a).textContent=n+(i===7?" drinks":" dishes")});redo.forEach(f=>f(m));
   bag.forEach(b=>{const i=m[b.id],x=Object.values(D).find(x=>x.n===b.n);if(i)b.p=(b.w?i.price2:i.price)??b.p;else if(x&&!b.s)b.p=x.p});drawBag()}).catch(()=>got(0));
 })();

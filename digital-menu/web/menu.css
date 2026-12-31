@@ -85,11 +85,9 @@ svg:has(> use[href^="#i-"]) { width: 24px; height: 24px; flex: none; fill: none;
 .sc{width:3em;height:auto;flex:none;overflow:visible;fill:none;stroke:var(--sk);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;animation:ride 5s infinite}
 .sc .s1{stroke:var(--sb);stroke-width:4.500}.sc .s2{fill:var(--sb)}.sc .s3{fill:var(--st)}.sc .s4{stroke-width:4}.sc .sl{stroke:currentColor;opacity:0;animation:wind 5s linear infinite}
 .sc .wh{transform-box:view-box;transform-origin:20px 53px;animation:roll 5s infinite}.sc .w2{transform-origin:66px 53px}.sc .wh circle{fill:var(--sw)}.ob.o .wh path{stroke:#fff}.ob.o .s1{stroke:var(--ink)}
-.ob span{animation:gust 5s infinite}
-@keyframes ride{0%,8%,16%,24%,32%,40%,48%,56%{transform:none}4%,12%,20%,28%,36%,44%,52%{transform:translateY(-1.500px)}62%{transform:translateX(-5px)}67%{transform:translateX(-3px) rotate(-14deg)}78%{transform:translateX(var(--out,290px)) rotate(-3deg);animation-timing-function:step-end}78.100%{transform:translateX(var(--in,-90px))}92%{transform:translateX(5px) rotate(5deg)}96%,100%{transform:none}}
-@keyframes wind{0%,64%,95%,100%{opacity:0}68%,90%{opacity:1}}
+@keyframes ride{0%,8%,16%,24%,32%,40%,48%,56%,96%,100%{transform:none}4%,12%,20%,28%,36%,44%,52%{transform:translateY(-1.500px)}62%{transform:translateX(-4px)}68%,76%,84%{transform:translateX(3px) rotate(-14deg)}72%,80%{transform:translateX(4px) rotate(-10deg)}91%{transform:rotate(3deg)}}
+@keyframes wind{0%,62%,92%,100%{opacity:0}68%,86%{opacity:1}}
 @keyframes roll{0%,60%{transform:none}94%,100%{transform:rotate(1440deg)}}
-@keyframes gust{0%,68%,86%,100%{transform:none}74%{transform:translateX(5px) skewX(-10deg)}80%{transform:translateX(-2px) skewX(4deg)}}
 @keyframes ring{0%,90%{box-shadow:0 0 0 0 var(--rg)}100%{box-shadow:0 0 0 13px transparent}}
 @media (hover:hover){.ob:hover{background:#fff;color:var(--ink);--sw:var(--ink);--st:var(--orange);transform:translateY(-2px)}.ob:not(.o):hover .s1{stroke:var(--ink)}.ob:hover .sc{animation:wheelie .5s ease-in-out infinite alternate}.ob:hover .wh{animation:spin .5s linear infinite}.ob:hover .sl{animation:none;opacity:1}}
 @keyframes wheelie{from{transform:rotate(-4deg)}to{transform:rotate(-15deg) translateY(-1px)}}
