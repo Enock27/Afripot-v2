@@ -102,13 +102,11 @@ c.onpointerup=c.onpointercancel=()=>{last=null;const q=x.getImageData(0,0,c.widt
 
 /* your table */
 {const O=[["Luwombo",10000,"luwombo"],["Buffet",12000,"the buffet"],["Tilapia",15000,"grilled tilapia"]],R=[[35000,"AfriPot rice","rice",20],[40000,"Meat platter","mixed",38],[50000,"Igisafuriya","#po",60],[300000,"Whole goat","#ppl2",94]],ch=$(".calc .chips"),rg=$("#ppl"),road=$(".road");let o=1;
-const pic=i=>i[0]==="#"?`<svg class="pi" viewBox="0 0 24 24"><use href="${i}"/></svg>`:`<img src="/site-home/img/${i}.webp" alt="">`;const drawO=()=>ch.innerHTML=O.map((x,i)=>`<button class="chip" data-i="${i}">${x[0]} ${rwf(x[1])}</button>`).join("");const drawR=()=>{road.innerHTML="<i></i>"+R.map(r=>`<div style="left:${r[3]}%"><b>${pic(r[2])}</b><span>${r[1]} ${r[0]/1000}k</span></div>`).join("");
-$(".phone ul").innerHTML=[R[0],R[1],R[2]].map(r=>`<li>${pic(r[2])}${r[1]}<span class="fat">${r[0]/1000}k</span></li>`).join("")};drawO();drawR();
+const pic=i=>i[0]==="#"?`<svg class="pi" viewBox="0 0 24 24"><use href="${i}"/></svg>`:`<img src="/site-home/img/${i}.webp" alt="">`;const drawO=()=>ch.innerHTML=O.map((x,i)=>`<button class="chip" data-i="${i}">${x[0]} ${rwf(x[1])}</button>`).join("");const drawR=()=>{road.innerHTML="<i></i>"+R.map(r=>`<div style="left:${r[3]}%"><b>${pic(r[2])}</b><span>${r[1]} ${r[0]/1000}k</span></div>`).join("");};drawO();drawR();
 redo.push(m=>{[["p10-03",O[0],1],["t889",O[1],1],["p05-03",O[2],1],["p09-09",R[0],0],["t940",R[1],0],["t394",R[2],0],["t916",R[3],0]].forEach(([i,r,k])=>{if(m[i]?.price)r[k]=m[i].price});drawO();drawR();f()});
 const f=()=>{const n=+rg.value,t=n*O[o][1],P=[[0,0],...R.map(r=>[r[0],r[3]]),[450000,100]];rg.style.setProperty("--v",(n-1)/29*100+"%");$("#pn").textContent=n;$$("button",ch).forEach((b,i)=>b.setAttribute("aria-pressed",i===o));
   const can=R.filter(r=>r[0]<=t),nx=R.find(r=>r[0]>t),nm=["an AfriPot rice","a mixed meat platter","an igisafuriya","a whole stuffed goat"];$(".calc output").innerHTML=`That's <span class="fat">${rwf(t)}</span> RWF for ${n} ${n===1?"person":"people"}. ${can.length?`You could also share ${nm[R.indexOf(can.at(-1))]}.`:"A calm little table."}`;
   const j=P.findIndex(p=>p[0]>=t),a=P[Math.max(j-1,0)],b=P[Math.max(j,1)];$("i",road).style.width=Math.min(100,a[1]+(t-a[0])/(b[0]-a[0])*(b[1]-a[1]))+"%";$$("div",road).forEach((d,i)=>d.classList.toggle("on",R[i][0]<=t));
-  const g=nx||R[3];$(".ring .fat").textContent=rwf(t);$(".ring circle+circle").style.strokeDashoffset=100-Math.max(4,Math.min(100,t/g[0]*100));$(".next").innerHTML=`${pic(g[2])}<span>${g[1]}<small>${nx?rwf(g[0]-t)+" RWF to go":"You can share one"}</small></span>`;
   $("#tw").href=WA+encodeURIComponent(`Hello AfriPot, we are ${n} ${n===1?"person":"people"} and we would like ${O[o][2]}. About ${rwf(t)} RWF. When can we come?`)};
 rg.oninput=()=>{f();pop(300+rg.value*14)};ch.onclick=e=>{const b=e.target.closest("button");if(b){o=+b.dataset.i;f();pop()}};f()}
 

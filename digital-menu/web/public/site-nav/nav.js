@@ -1,6 +1,12 @@
 /* AfriPot Cuisine website navigation.
    Loaded on afripotcuisine.kitchen by a Netlify snippet. It replaces the panel that the header's
    "Menu" button opens. If this file can't load, the website's own panel still works. */
+/* The new About, Gallery and Contact pages, instead of the website's old ones. */
+(function () {
+  var p = /^\/(about|gallery|contact)\/?$/.exec(location.pathname);
+  if (p) location.replace("/site-home/" + p[1] + ".html" + location.hash);
+})();
+
 /* What browsers and Google read about each page: the round logo, the page's own title and its real address.
    The website's files still name the old address, afripotcuisine.com. */
 (function () {
