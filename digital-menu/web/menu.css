@@ -96,9 +96,9 @@ svg:has(> use[href^="#i-"]) { width: 24px; height: 24px; flex: none; fill: none;
 .ob:active,.ob.go{transform:scale(.96)}.ob.go .sc{animation:off .42s cubic-bezier(.5,0,.9,.6) forwards}.ob.go .wh{animation:spin .2s linear infinite}.ob.go .sl{animation:none;opacity:1}
 @keyframes off{25%{transform:translateX(-7px) rotate(-16deg)}100%{transform:translateX(var(--out,300px)) rotate(-6deg)}}
 @keyframes spin{to{transform:rotate(1turn)}}
-.online{--in:-190px;--out:380px;flex:1 0 180px;min-height:60px;font-size:17px;text-decoration:none}
+.online{--in:-190px;--out:380px;flex:1 0 auto;min-height:60px;padding:0 22px 0 15px;font-size:17px;text-decoration:none}
 @media (prefers-reduced-motion:reduce){.ob,.ob *{animation:none!important}}
-.find { display: flex; align-items: center; gap: 12px; flex: 1 1 260px; height: 60px; padding: 0 24px; border-radius: 30px; text-align: left; font-weight: 700; font-size: 17px; transition: transform .16s var(--ease-out); }
+.find { display: flex; align-items: center; gap: 12px; flex: 1 1 246px; height: 60px; padding: 0 20px; white-space: nowrap; border-radius: 30px; text-align: left; font-weight: 700; font-size: 17px; transition: transform .16s var(--ease-out); }
 .find svg { color: var(--cost); stroke-width: 2.8; }
 .find:active { transform: scale(.985); }
 @media (min-width: 900px) {
