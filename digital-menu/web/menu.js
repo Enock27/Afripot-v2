@@ -328,15 +328,22 @@ function openDish(it) {
   const prices = [[one, it.price], [whole, it.price2]].filter(([, n]) => n != null);
   const box = $('.body', dish);
   box.className = it.photo ? 'body with-photo' : 'body';
-  box.replaceChildren(...[
-    it.photo && make('img', { src: `/api/photo/${it.photo}`, alt: '' }),
-    make('button', { type: 'button', className: 'close', ariaLabel: 'Close' }, icon('close')),
+  // The words scroll when they are long; the price and the buttons under them always show.
+  const words = make('div', { className: 'words' }, ...[
     make('h2', { id: 'dish-name', textContent: it.name, tabIndex: -1, autofocus: true }),
     c && make('p', { className: 'where', textContent: c.name }),
     it.desc && make('p', { className: 'desc', textContent: it.desc }),
     it.measure && it.measure !== 'bottle' && !part(it) && make('p', { className: 'desc', textContent: it.measure }),
+  ].filter(Boolean));
+  const foot = [
     prices.length && make('dl', {}, ...prices.map(([k, n]) => make('div', {}, make('dt', { textContent: k }), make('dd', { textContent: `${cost(n)} RWF` })))),
     ...order(it, one),
+  ].filter(Boolean);
+  box.replaceChildren(...[
+    it.photo && make('img', { src: `/api/photo/${it.photo}`, alt: '' }),
+    make('button', { type: 'button', className: 'close', ariaLabel: 'Close' }, icon('close')),
+    words,
+    foot.length && make('div', { className: 'foot' }, ...foot),
   ].filter(Boolean));
   openSheet(dish);
 }

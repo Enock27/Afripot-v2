@@ -207,24 +207,37 @@ svg:has(> use[href^="#i-"]) { width: 24px; height: 24px; flex: none; fill: none;
 @media (hover: hover) and (pointer: fine) { .group button:hover, .found button:hover b { color: var(--cost); } .close:hover { background: var(--deep); } }
 
 #dish { max-width: 520px; }
+/* One window that always fits: the photo gives way first, then the words scroll. Price and buttons stay in sight. */
+#dish .body { position: relative; display: flex; flex-direction: column; padding: 0; max-height: 92dvh; overflow: hidden; }
+#dish img { display: block; flex: 0 1000 auto; width: 100%; height: min(42dvh, 340px); min-height: 110px; object-fit: cover; background: var(--green); }
+#dish .words { flex: 0 1 auto; min-height: 84px; padding: 28px 26px 4px; overflow-y: auto; overscroll-behavior: contain; }
+#dish .foot { flex: none; padding: 16px 26px calc(24px + env(safe-area-inset-bottom)); }
+#dish .words:last-child { padding-bottom: 28px; }
+#dish .close { position: absolute; z-index: 1; right: 12px; top: 12px; }
 @media (max-width: 699px) { #dish { max-width: none; } }
-#dish .body { position: relative; padding: 30px 26px calc(32px + env(safe-area-inset-bottom)); }
-#dish img { display: block; width: calc(100% + 52px); max-width: none; margin: -30px -26px 24px; max-height: 46dvh; object-fit: cover; background: var(--green); }
-#dish .close { position: absolute; right: 12px; top: 12px; }
+@media (max-height: 580px) { #dish .foot .how { display: none; } #dish .foot { padding-top: 10px; padding-bottom: calc(18px + env(safe-area-inset-bottom)); } #dish .words { padding-top: 22px; } }
+/* Laptops: photo and words side by side, so nothing needs scrolling on a low screen. */
+@media (min-width: 760px) {
+  #dish:has(.with-photo) { max-width: 860px; }
+  #dish .with-photo { min-height: min(440px, 92dvh); padding-left: 46%; justify-content: center; }
+  #dish .with-photo img { position: absolute; inset: 0 auto 0 0; width: 46%; height: 100%; min-height: 0; }
+  #dish .with-photo :is(.words, .foot) { padding-inline: 32px; }
+  #dish .with-photo h2 { margin-right: 40px; }
+}
 #dish h2:focus { outline: 0; }
 #dish h2 { margin: 0 56px 8px 0; font: 850 29px/1 var(--text); font-stretch: 120%; text-transform: uppercase; letter-spacing: -.01em; overflow-wrap: anywhere; text-wrap: balance; }
-#dish .with-photo h2 { margin-right: 0; }
+@media (max-width: 759px) { #dish .with-photo h2 { margin-right: 0; } }
 #dish .where { margin: 0; font: 400 19px/1.2 var(--fat); color: var(--deep); }
 #dish .desc { margin: 16px 0 0; font-size: 18px; line-height: 1.5; max-width: 52ch; }
-#dish dl { margin: 22px 0 0; display: flex; flex-wrap: wrap; gap: 10px 34px; }
+#dish dl { margin: 0; display: flex; flex-wrap: wrap; gap: 10px 34px; }
 #dish dt { font-weight: 650; font-size: 15px; }
 #dish dd { margin: 4px 0 0; font: 400 35px/1 var(--fat); color: var(--cost); }
-#dish .buys { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+#dish .buys { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
 #dish .buy { flex: 1 1 180px; min-height: 58px; padding: 10px 24px; display: grid; place-items: center; text-align: center; border-radius: 99px; background: var(--orange, #f15a29); color: var(--ink, #111); font-weight: 750; font-size: 19px; text-decoration: none; transition: transform .16s; }
 #dish .buy:active { transform: scale(.97); }
 #dish .buy + .buy { background: #fff; color: #111; box-shadow: inset 0 0 0 2px #111; }
 #dish .how { margin: 12px 0 0; font-size: 15px; }
-#dish .gone { margin: 24px 0 0; padding: 14px 18px; border-radius: 16px; background: #fff1ea; color: #b3380d; font-weight: 700; }
+#dish .gone { margin: 18px 0 0; padding: 14px 18px; border-radius: 16px; background: #fff1ea; color: #b3380d; font-weight: 700; }
 
 .hint { position: fixed; left: 50%; translate: -50% 0; bottom: calc(var(--dock) + 30px + env(safe-area-inset-bottom)); margin: 0; padding: 14px 22px; border-radius: 27px; width: max-content; max-width: calc(100% - 40px); text-align: center; font-weight: 650; pointer-events: none; }
 

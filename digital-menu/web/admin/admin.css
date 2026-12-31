@@ -208,3 +208,7 @@ dialog { border: 0; color: inherit; background: #fff; padding: 0; max-width: non
 h1 { font-stretch: 112%; }
 .head, .editor header h2 { font-stretch: 118%; }
 .pagehead h1, .gate h1, .book h2 { font-stretch: 125%; }
+
+/* The login always fits: on low phones the books give way to the form. */
+@media (max-width: 759px) and (max-height: 640px) { .gate .stack { display: none; } }
+@media (max-height: 480px) { .gate { padding-block: 12px; } .gate .stack { width: 190px; justify-self: center; } .gate form { padding: 20px 26px; } .gate h1 { font-size: 26px; } .gate h1 + p { display: none; } }
