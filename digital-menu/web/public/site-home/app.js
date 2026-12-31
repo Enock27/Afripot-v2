@@ -13,7 +13,7 @@ beef:{n:"AfriPot beef",p:14000,i:"beef",d:"Sliced beef steak with peppers and on
 pizza:{n:"Four season pizza",p:13000,i:"pizza",d:"Bacon, chicken, sausage, beef, onion, green pepper and cheese.",m:[3,3,3],c:"pizza",t:"quick",l:"Family pick",k:""},
 choma:{n:"Grilled chicken breast",p:12000,i:"choma",d:"Marinated chicken breast with spinach, vegetables, mash and rice.",m:[3,1,2],c:"main-courses",t:"grill",l:"From the grill",k:"green"}};
 // The owner changes prices in the menu admin; these are the same items there.
-const IDS={pot:"p10-03",mixed:"p04-10",fish:"p05-03",rice:"p09-09",bro:"p07-08",burger:"p06-06",beef:"p05-08",pizza:"p06-12",choma:"p04-11"},SID={rice:"p07-17",greens:"t364",ubugali:"t573",matoke:"t355",iteke:"t357",cassava:"t356",avocado:"t634"},redo=[];
+const IDS={pot:"p10-03",mixed:"p04-10",fish:"p05-03",rice:"p09-09",bro:"p07-08",burger:"p06-06",beef:"p05-08",pizza:"p06-12",choma:"p04-11"},redo=[];
 const kigali=()=>{const p=Object.fromEntries(new Intl.DateTimeFormat("en-GB",{timeZone:"Africa/Kigali",hourCycle:"h23",weekday:"long",day:"numeric",month:"long",hour:"numeric",minute:"numeric",second:"numeric"}).formatToParts(new Date()).map(x=>[x.type,x.value]));return{...p,s:+p.hour*3600+ +p.minute*60+ +p.second}};
 
 /* sound: off until asked */
@@ -26,12 +26,12 @@ const box=$(".bag"),toast=$(".toast");let tt;
 const say=t=>{toast.textContent=t;toast.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>toast.classList.remove("on"),1900)};
 function drawBag(){
   const q=bag.reduce((a,b)=>a+b.q,0),sum=bag.reduce((a,b)=>a+b.q*b.p,0);$("#n").textContent=q;
-  $("ul",box).innerHTML=bag.map((b,i)=>`<li><img src="/site-home/img/${b.i}.webp" alt=""><div><strong>${b.n}</strong>${b.s?`<small>${b.s}</small><br>`:""}${rwf(b.p)} RWF</div><div class="q"><button data-d="${i}" aria-label="One less ${b.n}">−</button>${b.q}<button data-a="${i}" aria-label="One more ${b.n}">+</button></div></li>`).join("");
+  $("ul",box).innerHTML=bag.map((b,i)=>`<li>${b.i?`<img src="/site-home/img/${b.i}.webp" alt="">`:use("sp","pi0")}<div><strong>${b.n}</strong>${b.s?`<small>${b.s}</small><br>`:""}${rwf(b.p)} RWF</div><div class="q"><button data-d="${i}" aria-label="One less ${b.n}">−</button>${b.q}<button data-a="${i}" aria-label="One more ${b.n}">+</button></div></li>`).join("");
   $(".emp",box).hidden=!!q;$("ul",box).hidden=$(".pay",box).hidden=!q;$(".tot span+span",box).textContent=rwf(sum)+" RWF";
   $(".pay a",box).href=WA+encodeURIComponent("Hello AfriPot, I would like to order:\n"+bag.map(b=>`${b.q} x ${b.n}${b.s?" ("+b.s+")":""}: ${rwf(b.q*b.p)} RWF`).join("\n")+`\nTotal: ${rwf(sum)} RWF`);
   try{localStorage.setItem("afripot-order",JSON.stringify(bag))}catch{}
 }
-function add(x){const o=bag.find(b=>b.n===x.n&&b.s===x.s);o?o.q++:bag.push({n:x.n,p:x.p,i:x.i,s:x.s,q:1});drawBag();pop(600);say(x.n+" added");if(!calm)$("#n").animate([{transform:"scale(1)"},{transform:"scale(1.7)"},{transform:"scale(1)"}],320)}
+function add(x){const o=bag.find(b=>b.n===x.n&&(b.s||"")===(x.s||"")&&b.p===x.p);o?o.q++:bag.push({id:x.id,w:x.w,n:x.n,p:x.p,i:x.i,s:x.s,q:1});drawBag();pop(600);say(x.n+" added");if(!calm)$("#n").animate([{transform:"scale(1)"},{transform:"scale(1.7)"},{transform:"scale(1)"}],320)}
 box.onclick=e=>{const b=e.target.closest("button");if(e.target===box||b?.matches(".x"))return box.close();if(!b)return;if(b.dataset.close!==undefined){box.close();$("#menu").scrollIntoView();return}
   if(b.dataset.a)bag[b.dataset.a].q++;if(b.dataset.d&&!--bag[b.dataset.d].q)bag.splice(b.dataset.d,1);drawBag();pop()};
 $$("[data-bag]").forEach(b=>b.onclick=()=>{drawBag();box.showModal();pop()});
@@ -62,23 +62,26 @@ let dx=null,moved=0;rail.onpointerdown=e=>{if(e.pointerType!=="mouse")return;dx=
 rail.addEventListener("dragstart",e=>e.preventDefault());rail.onclick=e=>{const b=e.target.closest(".add");if(b&&moved<8)add(D[b.dataset.k]);moved=0};
 const seekT=e=>{const r=tr.getBoundingClientRect();rail.classList.add("drag");rail.scrollLeft=(e.clientX-r.left)/r.width*(rail.scrollWidth-rail.clientWidth)};tr.onpointerdown=e=>{tr.setPointerCapture(e.pointerId);seekT(e);tr.onpointermove=seekT};tr.onpointerup=tr.onpointercancel=()=>{tr.onpointermove=null;rail.classList.remove("drag")};
 
-/* plate */
-const S=[["rice","Steamed rice","White and fluffy",2000],["greens","Spinach","Cooked soft",2000],["ubugali","Ubugali","Cassava ugali",3000],["matoke","Umunyigi","Mashed banana",1000],["iteke","Iteke","Taro",1000],["cassava","Umwumbati","Cassava",2000],["avocado","Avocado","One slice",1000]],pos={"greens": [20.74, 6.74, 35.56], "avocado": [49.81, 4.14, 31.02], "iteke": [53.52, 11.78, 16.39], "cassava": [68.89, 18.88, 20.28], "ubugali": [32.31, 21.67, 23.33], "matoke": [53.52, 33.72, 37.04], "rice": [23.8, 47.03, 44.17]},Z=["greens","avocado","iteke","cassava","ubugali","matoke","rice"],MAX=24;
-let on=["rice","greens","avocado"];const ing=$(".ing"),pl=$(".plate"),rul=$(".ruler");
-const drawIng=()=>ing.innerHTML=S.map(([k,n,d,p])=>`<button data-k="${k}"><span class="pic"><img src="/site-home/img/s-${k}.webp" alt=""></span><span><strong>${n}</strong><small>${d}</small></span><span class="fat">+${rwf(p)}</span></button>`).join("");
-drawIng();redo.push(()=>{drawIng();drawPlate()});for(let i=0;i<=MAX;i+=2)rul.insertAdjacentHTML("beforeend",`<i class="${i%4?"s":""}" style="bottom:${i/MAX*100}%">${i%4?"":`<b>${i?i+"k":0}</b>`}</i>`);
-function drawPlate(nw){
-  S.forEach(([k,n])=>{let e=$(`.piece[data-k="${k}"]`,pl);const has=on.includes(k);
-    if(has&&!e){e=new Image;e.className="piece";e.dataset.k=k;e.src=`/site-home/img/s-${k}.webp`;e.alt=n;const p=pos[k];e.style.cssText=`left:${p[0]}%;top:${p[1]}%;width:${p[2]}%;z-index:${Z.indexOf(k)+1}`;pl.append(e);if(nw&&!calm)e.animate([{transform:"translateY(-230px) rotate(-14deg)",opacity:0},{opacity:1,offset:.3},{transform:"translateY(0) scale(1.06,.92)",offset:.72},{transform:"none"}],{duration:520,easing:"cubic-bezier(.45,0,.7,1)"})}
-    if(!has&&e){e.removeAttribute("data-k");const x=()=>e.remove();calm?x():e.animate([{},{transform:"translateY(-90px) rotate(12deg)",opacity:0}],{duration:200}).onfinish=x}});
-  $$("button",ing).forEach(b=>b.setAttribute("aria-pressed",on.includes(b.dataset.k)));
-  const rows=on.map(k=>S.find(s=>s[0]===k)),base=D.pot?.p||10000,tot=base+rows.reduce((a,r)=>a+r[3],0);
-  $(".slip ul").innerHTML=[["","Chicken luwombo","",base],...rows].map(r=>`<li>1 × ${r[1]}<i></i>${rwf(r[3])}</li>`).join("");
-  $("#tot").textContent=rwf(tot)+" RWF";$("#sc").textContent=on.length+(on.length===1?" side":" sides");$("em",rul).textContent=rwf(tot);$("em",rul).style.bottom=Math.min(100,tot/1000/MAX*100)+"%";
-  $("#msg").textContent=!on.length?"Just the luwombo?":on.length<4?"Keep going…":on.length<7?"Now it's a plate!":"The full AfriPot!";$("#undo").disabled=!on.length;return tot}
-ing.onclick=e=>{const b=e.target.closest("button");if(!b)return;const k=b.dataset.k;on=on.includes(k)?on.filter(x=>x!==k):[...on,k];drawPlate(1);pop(on.includes(k)?460:260)};
-$("#undo").onclick=()=>{on.pop();drawPlate();pop(260)};$("#over").onclick=()=>{on=[];drawPlate();pop(220)};
-$("#addp").onclick=()=>add({n:"Luwombo plate",p:drawPlate(),i:"pot",s:on.map(k=>S.find(s=>s[0]===k)[1]).join(", ")});drawPlate();
+/* find it fast: a picture or a word opens a plain list of dishes, each with its price as the button */
+const T=[["Breakfast",["break-fast"]],["Soups and salads",["starters-soupes","salad-bar"]],["Local food",["luwombo","boilo","boilo-2","ugali","gnut-box","veg-plates","specialities","accompagnements"]],["Grills and main dishes",["grills-bbq","main-courses","sizzling","asian-dishes","noodles"]],["Pizza and pasta",["pizza","pasta"]],["Burgers and wraps",["burgers","wraps","sandwiches"]],["Snacks and bakery",["snacks","bakery","kids-menu","extras"]],
+["Drinks",[["Coffee","coffee","flavored-coffee","special-coffees","speciality-coffee","iced-coffee","blended-coffees"],["Tea","tea","iced-tea","fruits-tea","iced-fruits-tea"],["Juices","fresh-juices","smoothies","milk-shakes","mojito"],["Soft drinks","soft-drinks"],["Beer","beers"],["Cocktails","cocktail"],["Wine","champagne","sparkling-wine","red-wines","white-wines","wines","wine-glasses"],["Spirits","whiskey","gin","vodka","tequila","cognac","liquors","liquor"]]]];
+let live,got;const menuP=new Promise(r=>got=r),qk=$(".qk"),qi=$("input",qk),ql=$("ul",qk),esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
+const PART={"1/2 bottle":"Half bottle","1/4 bottle":"Quarter bottle","1/8 bottle":"1/8 bottle","2 shots":"2 shots","1 shot":"1 shot","1 glass":"1 glass","1 pitcher":"1 pitcher"};
+const unit=(i,k)=>live.k[i.cat]?.layout!=="table"?"":PART[i.measure]||(k?i.cat==="wine-glasses"?"":"Bottle":i.price2==null?"":/glass/i.test(i.measure)?"1 glass":/shot/i.test(i.measure)?"1 shot":"");
+const kinds=t=>T[t][1].map(x=>Array.isArray(x)?[x[0],x.slice(1)]:[live.k[x]?.name,[x]]).filter(([n,c])=>n&&live.items.some(i=>c.includes(i.cat)));
+const rows=a=>{ql.innerHTML=a.map(i=>`<li><div><strong>${esc(i.name)}</strong>${i.desc?`<small>${esc(i.desc)}</small>`:""}</div><div class="pr">${[i.price,i.price2].map((p,k)=>p==null?"":`<span>${unit(i,k)}<button data-id="${esc(i.id)}" data-w="${k}" aria-label="Add ${esc(i.name)} ${unit(i,k)}, ${rwf(p)} RWF"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v12M2 8h12"/></svg>${rwf(p)}</button></span>`).join("")||"<span>Ask us</span>"}</div></li>`).join("");ql.scrollTop=0};
+const goB=()=>{const n=bag.reduce((a,b)=>a+b.q,0),b=$(".so",qk);b.hidden=!n;b.textContent=`See my order: ${rwf(bag.reduce((a,b)=>a+b.q*b.p,0))} RWF`};
+let ks=[],tile="",find;
+const show=n=>{$$("button",$(".cs",qk)).forEach((b,i)=>b.setAttribute("aria-pressed",i===n));$(".no",qk).textContent="";rows(live.items.filter(i=>ks[n][1].includes(i.cat)))};
+const start=()=>{$(".t",qk).textContent=tile===""?"Find a dish":T[tile][0];ks=tile===""?T.map((t,i)=>[t[0],kinds(i).flatMap(k=>k[1])]):kinds(tile);$(".cs",qk).innerHTML=ks.length>1?ks.map(k=>`<button class="chip">${esc(k[0])}</button>`).join(""):"";$(".cs",qk).scrollLeft=0;if(ks[0])show(0)};
+async function openQ(e){e.preventDefault();const a=e.currentTarget;tile=a.dataset.i===""?"":+a.dataset.i;if(!await Promise.race([menuP,new Promise(r=>setTimeout(r,6000))]))return location.href=a.href;qi.value="";start();goB();qk.showModal();if(tile===""&&matchMedia("(hover:hover)").matches||tile==="")qi.focus();else $(".x",qk).focus({focusVisible:false});pop(380)}
+$$("a.fnd,.tl").forEach(a=>a.onclick=openQ);
+$(".cs",qk).onclick=e=>{const b=e.target.closest("button");if(!b)return;qi.value="";show($$("button",$(".cs",qk)).indexOf(b));b.scrollIntoView({inline:"center",block:"nearest",behavior:calm?"auto":"smooth"});pop()};
+qi.oninput=async()=>{find??=import("/site-home/find.js").then(f=>{const x=f.index({cats:live.cats,items:live.items});return q=>f.search(x,q)});const f=await find,q=qi.value.trim();if(!q)return start();const a=f(q).slice(0,50).map(x=>x.it);$$("button",$(".cs",qk)).forEach(b=>b.setAttribute("aria-pressed",false));rows(a);$(".no",qk).textContent=a.length?`${a.length===50?"50 or more":a.length} found`:`We have nothing called “${q}”. Try a shorter word.`};
+qi.onkeydown=e=>{if(e.key==="Enter")qi.blur()};
+ql.onclick=e=>{const b=e.target.closest("button");if(!b)return;const i=live.items.find(i=>i.id===b.dataset.id),k=+b.dataset.w;add({id:i.id,w:k,n:i.name,p:k?i.price2:i.price,i:Object.keys(IDS).find(x=>IDS[x]===i.id)||"",s:unit(i,k)});goB();b.classList.add("ok");const t=rwf(k?i.price2:i.price);b.lastChild.textContent="Added";clearTimeout(b.t);b.t=setTimeout(()=>{b.classList.remove("ok");b.lastChild.textContent=t},1100)};
+$(".so",qk).onclick=()=>{qk.close();drawBag();box.showModal()};
+qk.onclick=e=>{if(e.target.closest(".x")||e.target===qk&&e.clientX<qk.getBoundingClientRect().left)qk.close()};
 
 /* today */
 const cb=$$(".clock b");let was;function tick(){const t=kigali(),op=t.s>=25200,left=(op?86400:25200)-t.s;
@@ -139,7 +142,7 @@ new IntersectionObserver(([e])=>f.classList.toggle("on",!e.isIntersecting),{thre
 const by=()=>{f.classList.toggle("by",up.classList.contains("on"));f.classList.toggle("lift",up.classList.contains("lift")&&up.classList.contains("on"))};new MutationObserver(by).observe(up,{attributes:true,attributeFilter:["class"]});by()}
 drawBag();
 /* today's prices from the digital menu; without an answer the page keeps the ones above */
-fetch(location.hostname.startsWith("menu.")?"/api/menu":"/site-home/menu").then(r=>r.ok?r.json():Promise.reject()).then(d=>{const m=Object.fromEntries(d.items.map(i=>[i.id,i]));if(!m["p10-03"]&&d.items.length<50)return;
-  for(const k in IDS){const i=m[IDS[k]];if(!i)delete D[k];else if(i.price)D[k].p=i.price}S.forEach(s=>{const i=m[SID[s[0]]];if(i?.price)s[3]=i.price});if(D.pot)$("#hp").textContent=rwf(D.pot.p);redo.forEach(f=>f(m));
-  bag.forEach(b=>{const x=Object.values(D).find(x=>x.n===b.n);if(x&&!b.s)b.p=x.p});drawBag()}).catch(()=>{});
+fetch(location.hostname.startsWith("menu.")?"/api/menu":"/site-home/menu").then(r=>r.ok?r.json():Promise.reject()).then(d=>{const m=Object.fromEntries(d.items.map(i=>[i.id,i]));if(!m["p10-03"]&&d.items.length<50)return got(0);
+  for(const k in IDS){const i=m[IDS[k]];if(!i)delete D[k];else if(i.price)D[k].p=i.price}live={k:Object.fromEntries(d.cats.map(c=>[c.id,c])),cats:d.cats,items:d.items.filter(i=>i.cat!=="reservation")};got(1);$$(".tl").forEach((a,i)=>{const n=live.items.filter(x=>kinds(i).some(k=>k[1].includes(x.cat))).length;$("small",a).textContent=n+(i===7?" drinks":" dishes")});if(D.pot)$("#hp").textContent=rwf(D.pot.p);redo.forEach(f=>f(m));
+  bag.forEach(b=>{const i=m[b.id],x=Object.values(D).find(x=>x.n===b.n);if(i)b.p=(b.w?i.price2:i.price)??b.p;else if(x&&!b.s)b.p=x.p});drawBag()}).catch(()=>got(0));
 })();
