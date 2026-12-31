@@ -14,11 +14,10 @@ pizza:{n:"Four season pizza",p:13000,i:"pizza",d:"Bacon, chicken, sausage, beef,
 choma:{n:"Grilled chicken breast",p:12000,i:"choma",d:"Marinated chicken breast with spinach, vegetables, mash and rice.",m:[3,1,2],c:"main-courses",t:"grill",l:"From the grill",k:"green"}};
 // The owner changes prices in the menu admin; these are the same items there.
 const IDS={pot:"p10-03",mixed:"p04-10",fish:"p05-03",rice:"p09-09",bro:"p07-08",burger:"p06-06",beef:"p05-08",pizza:"p06-12",choma:"p04-11"},redo=[];
+for(const k in IDS)D[k].id=IDS[k];
 const kigali=()=>{const p=Object.fromEntries(new Intl.DateTimeFormat("en-GB",{timeZone:"Africa/Kigali",hourCycle:"h23",weekday:"long",day:"numeric",month:"long",hour:"numeric",minute:"numeric",second:"numeric"}).formatToParts(new Date()).map(x=>[x.type,x.value]));return{...p,s:+p.hour*3600+ +p.minute*60+ +p.second}};
 
-/* sound: off until asked */
-let ac,snd=false;const pop=(f=420)=>{if(!snd)return;ac??=new AudioContext;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*1.9,t+.07);g.gain.setValueAtTime(.16,t);g.gain.exponentialRampToValueAtTime(.001,t+.13);o.connect(g).connect(ac.destination);o.start();o.stop(t+.14)};
-$(".wv").style.opacity=.25;$(".snd").onclick=e=>{snd=!snd;e.currentTarget.setAttribute("aria-pressed",snd);$(".wv").style.opacity=snd?1:.25;pop(520)};
+const pop=()=>{};
 
 /* order */
 // the scooter drives off first, then the order page opens
@@ -38,7 +37,7 @@ function drawBag(){
   try{localStorage.setItem("afripot-order",JSON.stringify(bag))}catch{}
 }
 // what the order page calls a dish: "chicken-luwombo", or "meat-wrap:Fish"
-const web=b=>{const i=live?.items.find(i=>i.id===b.id)||live?.items.find(i=>i.name===b.n);return i&&(Array.isArray(i.o)?i.o[b.w||0]:i.o)||""};
+const web=b=>{const i=live?.items.find(i=>i.id===b.id)||live?.items.find(i=>i.name.toLowerCase()===b.n.toLowerCase());return i&&(Array.isArray(i.o)?i.o[b.w||0]:i.o)||""};
 // the dishes go to the order page (the same cart, payment and tracking as the app), and leave this list
 $(".on",box).onclick=async e=>{if(e.ctrlKey||e.metaKey)return;e.preventDefault();e.currentTarget.classList.add("wait");await Promise.race([menuP,new Promise(r=>setTimeout(r,6000))]);
   const a=bag.filter(web).map(b=>web(b)+(b.q>1?"*"+Math.min(b.q,20):""));$(".on",box).classList.remove("wait");if(live){bag=bag.filter(b=>!web(b));drawBag();box.close()}location.href=OR+(a.length?"#/add?i="+a.join(","):"#/menu")};
@@ -48,26 +47,10 @@ box.onclick=e=>{const b=e.target.closest("button");if(e.target===box||b?.matches
 $$("[data-bag]").forEach(b=>b.onclick=()=>{if(!bag.length&&b.matches(".ob"))return ride(b,OR+"#/menu");drawBag();box.showModal();pop()});
 const pm=$(".pm");$(".burger").onclick=()=>pm.showModal();pm.onclick=e=>{if(e.target.closest("a,.x"))pm.close()};
 
-/* what are you hungry for */
-const mood=[["Something local","pot"],["The grill","bro"],["Fish","fish"],["A feast","mixed"],["Quick bite","burger"],["Family time","rice"]],mc=$(".mood .chips"),im=$(".show img");
-["fork","man","nap"].forEach((k,i)=>$(`.meter[data-k="${i}"] div`).innerHTML=use(k).repeat(5));
-let cur;function setMood(k,first){const d=D[k];cur=k;$$("button",mc).forEach(b=>b.setAttribute("aria-pressed",b.dataset.k===k));
-  $(".card h3").textContent=d.n;$(".card p").textContent=d.d;$(".show .price").textContent=rwf(d.p);$(".card .foot a").href=M+d.c;
-  d.m.forEach((v,i)=>{const q=$$(`.meter[data-k="${i}"] svg`);q.forEach((s,j)=>s.classList.toggle("on",j<v));q[0].parentNode.setAttribute("aria-label",v+" out of 5")});
-  im.src=`/site-home/img/${d.i}.webp`;im.alt=d.n;if(!first){pop(380);if(!calm){im.animate([{transform:"translateY(-60px) rotate(-9deg) scale(.7)",opacity:0},{transform:"translateY(8px) rotate(2deg) scale(1.04)",opacity:1,offset:.65},{transform:"none"}],{duration:460,easing:"cubic-bezier(.2,.8,.3,1)"});$(".show .tag").animate([{transform:"rotate(-30deg) scale(.4)"},{transform:"rotate(8deg) scale(1)"}],{duration:420,easing:"cubic-bezier(.3,1.7,.5,1)"})}}}
-const drawMood=()=>mc.innerHTML=mood.filter(x=>D[x[1]]).map(([t,k])=>`<button class="chip" data-k="${k}">${use(k==="pot"?"sp":"m-"+k,"sp")}${t}</button>`).join("");drawMood();redo.push(()=>{if(!D[cur])cur=Object.keys(D)[0];drawMood();setMood(cur,1)});mc.onclick=e=>{const b=e.target.closest("button");b&&setMood(b.dataset.k)};setMood("pot",1);
-$(".card .btn").onclick=()=>add(D[cur]);
-
-/* favourites */
-const rail=$(".rail"),fl=[["Everything",""],["Local","local"],["Grill","grill"],["Fish","fish"],["Pizza and burgers","quick"]],fc=$(".line .chips"),tr=$(".track");
-const drawRail=()=>rail.innerHTML=Object.entries(D).map(([k,d])=>`<article class="it ${d.k}" data-t="${d.t}"><span class="lab fat">${d.l}</span><img src="/site-home/img/${d.i}.webp" alt="${d.n}" loading="lazy"><h3>${d.n}</h3><p>${d.d}</p><div class="f"><span class="fat price">${rwf(d.p)}<small>RWF</small></span><button class="add" data-k="${k}" aria-label="Add ${d.n}"><svg viewBox="0 0 20 20"><use href="#pl"/></svg></button></div></article>`).join("");
-drawRail();redo.push(()=>{const t=$("[aria-pressed=true]",fc).dataset.t;drawRail();$$(".it").forEach(x=>x.hidden=t&&x.dataset.t!==t);roll()});fc.innerHTML=fl.map(([t,k],i)=>`<button class="chip" data-t="${k}" aria-pressed="${!i}">${t}</button>`).join("");
-fc.onclick=e=>{const b=e.target.closest("button");if(!b)return;$$("button",fc).forEach(x=>x.setAttribute("aria-pressed",x===b));$$(".it").forEach(x=>x.hidden=b.dataset.t&&x.dataset.t!==b.dataset.t);rail.scrollLeft=0;roll();pop()};
-const roll=()=>{const max=rail.scrollWidth-rail.clientWidth,f=max>4?rail.scrollLeft/max:0;tr.style.visibility=max>4?"":"hidden";$("i",tr).style.width=f*100+"%";$("img",tr).style.left=f*100+"%";$("img",tr).style.transform=`translate(-50%,-54%) rotate(${f*540}deg)`};
-rail.addEventListener("scroll",roll,{passive:true});addEventListener("resize",roll);
-let dx=null,moved=0;rail.onpointerdown=e=>{if(e.pointerType!=="mouse")return;dx=e.clientX+rail.scrollLeft;moved=0};addEventListener("pointermove",e=>{if(dx===null)return;const v=dx-e.clientX;moved=Math.max(moved,Math.abs(v-rail.scrollLeft));if(moved>4)rail.classList.add("drag");rail.scrollLeft=v});addEventListener("pointerup",()=>{dx=null;rail.classList.remove("drag")});
-rail.addEventListener("dragstart",e=>e.preventDefault());rail.onclick=e=>{const b=e.target.closest(".add");if(b&&moved<8)add(D[b.dataset.k]);moved=0};
-const seekT=e=>{const r=tr.getBoundingClientRect();rail.classList.add("drag");rail.scrollLeft=(e.clientX-r.left)/r.width*(rail.scrollWidth-rail.clientWidth)};tr.onpointerdown=e=>{tr.setPointerCapture(e.pointerId);seekT(e);tr.onpointermove=seekT};tr.onpointerup=tr.onpointercancel=()=>{tr.onpointermove=null;rail.classList.remove("drag")};
+/* the plates most people order: picture, name, price and one button */
+const pl=$(".plates"),TOP=["pot","mixed","fish","rice","bro","burger","beef","pizza"];
+const drawTop=()=>pl.innerHTML=TOP.filter(k=>D[k]).map(k=>{const d=D[k];return`<article class="it"><img src="/site-home/img/${d.i}.webp" alt="" loading="lazy"><h3>${d.n}</h3><div class="f"><span class="fat price">${rwf(d.p)}<small>RWF</small></span><button class="add" data-k="${k}" aria-label="Add ${d.n}"><svg viewBox="0 0 20 20"><use href="#pl"/></svg></button></div></article>`}).join("");
+drawTop();redo.push(drawTop);pl.onclick=e=>{const b=e.target.closest(".add");if(b)add(D[b.dataset.k])};
 
 /* find it fast: a picture or a word opens a plain list of dishes, each with its price as the button */
 const T=[["Breakfast",["break-fast"]],["Soups and salads",["starters-soupes","salad-bar"]],["Local food",["luwombo","boilo","boilo-2","ugali","gnut-box","veg-plates","specialities","accompagnements"]],["Grills and main dishes",["grills-bbq","main-courses","sizzling","asian-dishes","noodles"]],["Pizza and pasta",["pizza","pasta"]],["Burgers and wraps",["burgers","wraps","sandwiches"]],["Snacks and bakery",["snacks","bakery","kids-menu","extras"]],
@@ -90,22 +73,9 @@ ql.onclick=e=>{const b=e.target.closest("button");if(!b)return;const i=live.item
 $(".so",qk).onclick=()=>{qk.close();drawBag();box.showModal()};
 qk.onclick=e=>{if(e.target.closest(".x")||e.target===qk&&e.clientX<qk.getBoundingClientRect().left)qk.close()};
 
-/* today */
-const cb=$$(".clock b");let was;function tick(){const t=kigali(),op=t.s>=25200,left=(op?86400:25200)-t.s;
-  if(op!==was){was=op;$("#th").innerHTML=op?"Kitchen<br>open<br>tonight":"Kitchen<br>opens<br>at seven";$("#tp").textContent=op?"We serve every day from 7:00 am until midnight. This is how long you still have today.":"The kitchen is resting. Breakfast starts at 7:00 am. This is how long you have to wait.";$("#line1").textContent=op?"Open today until midnight.":"We open at 7:00 am.";days()}
-  [left/3600,left/60%60,left%60].forEach((v,i)=>{const s=String(Math.floor(v)).padStart(2,"0");if(cb[i].textContent!==s){cb[i].textContent=s;if(!calm&&!document.hidden)cb[i].animate([{transform:"perspective(300px) rotateX(-70deg)"},{transform:"none"}],{duration:260,easing:"ease-out"})}})}
-function days(){const t=kigali(),W=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],n=W.indexOf(t.weekday),f=s=>`<span class="flap" aria-hidden="true">${[...s].map(c=>c===" "?'<i class="sp0"></i>':`<i>${c}</i>`).join("")}</span><span class="sr">${s}</span>`;
-  $(".days tbody").innerHTML=W.map((d,i)=>{const k=(i-n+7)%7,x=new Date(Date.now()+k*864e5).toLocaleDateString("en-GB",{day:"numeric",month:"long",timeZone:"Africa/Kigali"});return[k,`<tr><td>${f(d.toUpperCase())}<small>${k?x:"Today, "+x}</small></td><td>${f("07:00")}</td><td><span class="stt ${!k&&t.s>=25200?"on":""}">${!k&&t.s>=25200?"Open now":k?"Until midnight":"Opens 7:00"}</span></td></tr>`]}).map(x=>x[1]).join("")}
-tick();setInterval(tick,1000);
-
-/* scratch card: a different dish each day */
-{const c=$(".scratch canvas"),x=c.getContext("2d"),ks=Object.keys(D),d=D[ks[Math.floor((Date.now()+72e5)/864e5)%ks.length]],u=$(".under");$("img",u).src=`/site-home/img/${d.i}.webp`;$("h3",u).textContent=d.n;const pr=()=>$(".price",u).textContent=rwf(d.p)+" RWF";pr();redo.push(pr);$("button",u).onclick=()=>add(d);let done=0,last;
-const paint=()=>{if(done)return;const r=c.getBoundingClientRect(),w=c.offsetWidth,h=c.offsetHeight,p=devicePixelRatio||1;c.width=w*p;c.height=h*p;x.scale(p,p);x.fillStyle="#fff";x.fillRect(0,0,w,h);x.strokeStyle="rgba(241,90,41,.35)";x.lineWidth=3;for(let i=-h*2.2;i<w;i+=w/15){x.beginPath();x.moveTo(i,0);x.lineTo(i+h*2.1,h);x.stroke()}
-  x.textAlign="center";x.fillStyle="#04742c";x.font=`${w*.118}px "Bagel Fat One"`;x.fillText("Scratch here",w/2,h*.52);x.fillStyle="#111";x.font=`700 ${w*.036}px Archivo`;x.fillText("Today's dish is under this layer",w/2,h*.61);x.beginPath();x.arc(w*.83,h*.2,w*.061,0,7);x.fill();x.fillStyle="#fff";x.font=`${w*.055}px "Bagel Fat One"`;x.fillText("?",w*.83,h*.2+w*.02)};
-document.fonts.load('40px "Bagel Fat One"').then(paint,paint);let rw=innerWidth;addEventListener("resize",()=>{if(innerWidth!==rw){rw=innerWidth;paint()}});
-const at=e=>[e.offsetX,e.offsetY],end=()=>{done=1;c.style.opacity=0;c.style.pointerEvents="none";pop(700)};
-c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);last=at(e);go(e)};const go=e=>{if(!last)return;const a=at(e);x.globalCompositeOperation="destination-out";x.lineWidth=c.offsetWidth*.13;x.lineCap="round";x.strokeStyle="#000";x.beginPath();x.moveTo(...last);x.lineTo(a[0]+.1,a[1]);x.stroke();x.globalCompositeOperation="source-over";last=a};c.onpointermove=go;
-c.onpointerup=c.onpointercancel=()=>{last=null;const q=x.getImageData(0,0,c.width,c.height).data;let n=0,t=0;for(let i=3;i<q.length;i+=4*97){t++;q[i]<60&&n++}if(n/t>.3)end()};c.tabIndex=0;c.setAttribute("role","button");c.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();end()}}}
+/* open or closed, in Kigali time */
+const tick=()=>{const op=kigali().s>=25200;$("#line1").textContent=op?"Open today until midnight.":"We open at 7:00 am.";$("#now").textContent=op?"Open now, until midnight":"Opens at 7:00 am";$("#now").classList.toggle("on",op)};
+tick();setInterval(tick,30000);
 
 /* your table: how many, what, and the price for everybody */
 {const O=[["Luwombo",10000,"luwombo","pot"],["Buffet",12000,"the buffet","buffet"],["Tilapia",15000,"grilled tilapia","fish"]],bx=$(".eat"),st=$(".stp");let o=1,n=4;
@@ -119,14 +89,9 @@ let h;const stop=()=>clearTimeout(h);st.onpointerdown=e=>{const b=e.target.close
 bx.onclick=e=>{const b=e.target.closest("button");if(!b)return;o=+b.dataset.i;f();pop();if(!calm)$("img",b).animate([{transform:"none"},{transform:"scale(1.16) rotate(-6deg)"},{transform:"none"}],{duration:380,easing:"ease-out"})};
 redo.push(m=>{["p10-03","t889","p05-03"].forEach((i,k)=>{if(m[i]?.price)O[k][1]=m[i].price});draw()});draw()}
 
-/* stickers */
-$$(".stk").forEach(s=>{let a,b,x=0,y=0;const r=s.style.transform;s.onpointerdown=e=>{e.preventDefault();s.setPointerCapture(e.pointerId);a=e.clientX-x;b=e.clientY-y;s.style.zIndex=9;pop(340)};s.onpointermove=e=>{if(a===undefined)return;x=e.clientX-a;y=e.clientY-b;s.style.transform=`translate(${x}px,${y}px) ${r}`};s.onpointerup=s.onpointercancel=()=>{a=undefined;s.style.zIndex=""}});
-
 $(".seek").onsubmit=e=>{e.preventDefault();const v=$("input",e.target).value.trim();open("https://www.google.com/maps/dir/?api=1&destination=AfriPot+Cuisine+Kigali"+(v?"&origin="+encodeURIComponent(v+", Rwanda"):""),"_blank","noopener")};
 $(".ft form").onsubmit=e=>{e.preventDefault();const v=$("input",e.target).value.trim();if(!v){$("input",e.target).focus();return say("Write your question first")}open(WA+encodeURIComponent("Hello AfriPot, "+v),"_blank","noopener")};
 
-/* the dish follows the mouse a little */
-if(!calm&&matchMedia("(hover:hover) and (min-width:861px)").matches){const h=$(".hero"),d=$(".dish .pot");h.onpointermove=e=>{const a=e.clientX/innerWidth-.5,b=e.clientY/innerHeight-.5;d.style.transform=`translate(${a*-16}px,${b*-10}px) rotate(${a*2.5}deg)`}}
 /* back to top: the pot fills its ring on the way down and flies home on the way up */
 {const u=$(".up"),im=$("img",u),tx=$("span",u);let busy=false;
 const see=()=>{const y=scrollY,max=document.documentElement.scrollHeight-innerHeight,f=max>0?Math.min(1,y/max):0,end=max-y<170;
@@ -146,7 +111,7 @@ u.onclick=()=>{if(busy)return;const home=()=>$(".logo").focus({preventScroll:tru
 /* the menu button follows the visitor whenever the big one in the hero is out of sight */
 {const big=$(".say .call"),f=big.cloneNode(true),up=$(".up");f.className="call fl";up.before(f);
 new IntersectionObserver(([e])=>f.classList.toggle("on",!e.isIntersecting),{threshold:.6}).observe($(".mb",big));
-const by=()=>{f.classList.toggle("by",up.classList.contains("on"));f.classList.toggle("lift",up.classList.contains("lift")&&up.classList.contains("on"))};new MutationObserver(by).observe(up,{attributes:true,attributeFilter:["class"]});by()}
+const by=()=>{f.classList.toggle("by",up.classList.contains("lift"));f.classList.toggle("lift",up.classList.contains("lift")&&up.classList.contains("on"))};new MutationObserver(by).observe(up,{attributes:true,attributeFilter:["class"]});by()}
 drawBag();
 /* today's prices from the digital menu; without an answer the page keeps the ones above */
 fetch(location.hostname.startsWith("menu.")?"/api/menu":"/site-home/menu").then(r=>r.ok?r.json():Promise.reject()).then(d=>{const m=Object.fromEntries(d.items.map(i=>[i.id,i]));if(!m["p10-03"]&&d.items.length<50)return got(0);
